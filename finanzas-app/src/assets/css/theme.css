@@ -1,0 +1,89 @@
+/* Tema claro (default) */
+:root {
+  --bg: #ffffff;
+  --bg-soft: #f5f5f5;
+  --text: #222;
+  --text-muted: #666;
+  --card-bg: #ffffff;
+  --card-border: #e0e0e0;
+  --primary: #0d6efd;
+  --shadow: rgba(0, 0, 0, 0.08);
+}
+
+/* Tema oscuro */
+html[data-theme="dark"] {
+  --bg: #121212;
+  --bg-soft: #1a1a1a;
+  --text: #eaeaea;
+  --text-muted: #aaaaaa;
+  --card-bg: #1e1e1e;
+  --card-border: #333;
+  --primary: #6b4bff;
+  --shadow: rgba(0, 0, 0, 0.5);
+}
+
+/* Aplicación general */
+body {
+  background: var(--bg) !important;
+  color: var(--text) !important;
+  transition: background 0.3s, color 0.3s;
+}
+
+/* Cards */
+.card {
+  background: var(--card-bg) !important;
+  border-color: var(--card-border) !important;
+  box-shadow: 0 2px 6px var(--shadow);
+  transition: background 0.3s, color 0.3s, border-color 0.3s;
+}
+
+/* Textos */
+.text-muted {
+  color: var(--text-muted) !important;
+}
+
+/* Inputs */
+input, select, textarea {
+  background: var(--card-bg) !important;
+  color: var(--text) !important;
+  border-color: var(--card-border) !important;
+}
+
+/* Botones */
+.btn-primary {
+  background-color: var(--primary) !important;
+  border-color: var(--primary) !important;
+}
+
+/* Lista tipo list-group */
+.list-group-item {
+  background: var(--card-bg) !important;
+  color: var(--text) !important;
+  border-color: var(--card-border) !important;
+}
+
+/* Navbar inferior */
+.navbar-mobile {
+  background: var(--card-bg) !important;
+  border-top: 1px solid var(--card-border) !important;
+}
+
+/* Ítems del navbar */
+.navbar-mobile .item {
+  color: var(--text-muted) !important;
+}
+
+.navbar-mobile .item.active {
+  color: var(--primary) !important;
+}
+
+/* Modales */
+.modal-content {
+  background: var(--card-bg) !important;
+  border-color: var(--card-border) !important;
+}
+
+/* Bordes + Hover */
+* {
+  transition: background 0.25s, color 0.25s, border-color 0.25s;
+}

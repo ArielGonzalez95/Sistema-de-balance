@@ -1,0 +1,28 @@
+:root {
+  --bg: #ffffff;
+  --text: #222;
+}
+
+[data-theme="dark"] {
+  --bg: #121212;
+  --text: #e0e0e0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+html[data-theme="dark"] {
+  background: #121212;
+  color: #eee;
+}
+
+html[data-theme="dark"] .card {
+  background: #1e1e1e;
+  color: #eee;
+}
+
+html[data-theme="dark"] .navbar-mobile {
+  background: #1e1e1e;
+  border-color: #333;
+}
