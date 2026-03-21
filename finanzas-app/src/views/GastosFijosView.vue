@@ -92,6 +92,9 @@
 import { ref, computed, onMounted } from 'vue'
 import NavbarMobile from '@/components/NavbarMobile.vue'
 import { insert, update, remove, select } from '@/services/dataService'
+import { useToast, mensajeAmigable } from '@/composables/useToast'
+
+const toast = useToast()
 
 interface GastoFijo { id: number; nombre: string; monto: number; periodicidad: string; fecha_inicio: string }
 
@@ -119,9 +122,9 @@ async function cargar() {
 }
 
 async function guardar() {
-  if (!form.value.nombre.trim()) { alert('Ingresá un nombre'); return }
-  if (!form.value.monto || form.value.monto <= 0) { alert('Monto inválido'); return }
-  if (!form.value.periodicidad) { alert('Seleccioná la periodicidad'); return }
+  if (!form.value.nombre.trim()) { toast.warning('Ingresá un nombre'); return }
+  if (!form.value.monto || form.value.monto <= 0) { toast.warning('Monto inválido'); return }
+  if (!form.value.periodicidad) { toast.warning('Seleccioná la periodicidad'); return }
 
   const payload = { nombre: form.value.nombre.trim(), monto: form.value.monto, periodicidad: form.value.periodicidad, fecha_inicio: form.value.fecha_inicio }
   try {
@@ -129,7 +132,7 @@ async function guardar() {
     else await insert('gastos_fijos', payload)
     cancelar()
     await cargar()
-  } catch (e: any) { alert('Error: ' + e.message) }
+  } catch (e: any) { toast.error(mensajeAmigable(e)) }
 }
 
 function editar(g: GastoFijo) {
@@ -141,7 +144,7 @@ function editar(g: GastoFijo) {
 async function eliminar(id: number) {
   if (!confirm('¿Eliminar este gasto fijo?')) return
   try { await remove('gastos_fijos', id); await cargar() }
-  catch (e: any) { alert('Error: ' + e.message) }
+  catch (e: any) { toast.error(mensajeAmigable(e)) }
 }
 
 function cancelar() {

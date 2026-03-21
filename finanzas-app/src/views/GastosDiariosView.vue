@@ -136,6 +136,9 @@ import { ref, computed, onMounted } from 'vue'
 import NavbarMobile from '@/components/NavbarMobile.vue'
 import { insert, update, remove, selectByMonth } from '@/services/dataService'
 import { getDolarBlue } from '@/services/dolarService'
+import { useToast, mensajeAmigable } from '@/composables/useToast'
+
+const toast = useToast()
 
 interface Gasto {
   id: number; monto: number; monto_ars?: number; moneda: string;
@@ -191,14 +194,14 @@ const cambiarMes = (d: number) => {
 }
 
 async function guardar() {
-  if (!form.value.monto || form.value.monto <= 0) { alert('Monto inválido'); return }
+  if (!form.value.monto || form.value.monto <= 0) { toast.warning('Monto inválido'); return }
   let cat = form.value.categoria
   if (cat === '__nueva__') {
-    if (!catPersonalizada.value.trim()) { alert('Ingresá la categoría'); return }
+    if (!catPersonalizada.value.trim()) { toast.warning('Ingresá la categoría'); return }
     cat = catPersonalizada.value.trim()
     if (!categorias.value.includes(cat)) categorias.value.push(cat)
   }
-  if (!cat) { alert('Seleccioná una categoría'); return }
+  if (!cat) { toast.warning('Seleccioná una categoría'); return }
 
   const monto_ars = form.value.moneda === 'USD' && dolarVenta.value
     ? Math.round(form.value.monto * dolarVenta.value) : form.value.monto
@@ -218,7 +221,7 @@ async function guardar() {
     else await insert('gastos_diarios', payload)
     cancelar()
     await cargar()
-  } catch (e: any) { alert('Error: ' + e.message) }
+  } catch (e: any) { toast.error(mensajeAmigable(e)) }
 }
 
 function editar(g: Gasto) {
@@ -230,7 +233,7 @@ function editar(g: Gasto) {
 async function eliminar(id: number) {
   if (!confirm('¿Eliminar este gasto?')) return
   try { await remove('gastos_diarios', id); await cargar() }
-  catch (e: any) { alert('Error: ' + e.message) }
+  catch (e: any) { toast.error(mensajeAmigable(e)) }
 }
 
 function cancelar() {

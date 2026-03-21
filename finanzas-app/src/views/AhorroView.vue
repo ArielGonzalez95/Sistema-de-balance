@@ -85,6 +85,9 @@
 import { ref, computed, onMounted } from 'vue'
 import NavbarMobile from '@/components/NavbarMobile.vue'
 import { insert, update, remove, select } from '@/services/dataService'
+import { useToast, mensajeAmigable } from '@/composables/useToast'
+
+const toast = useToast()
 
 interface Ahorro { id: number; categoria: string; monto: number; descripcion?: string; fecha?: string; created_at?: string }
 
@@ -104,8 +107,8 @@ async function cargar() {
 }
 
 async function guardar() {
-  if (!form.value.categoria.trim()) { alert('Ingresá un destino'); return }
-  if (!form.value.monto || form.value.monto <= 0) { alert('Monto inválido'); return }
+  if (!form.value.categoria.trim()) { toast.warning('Ingresá un destino'); return }
+  if (!form.value.monto || form.value.monto <= 0) { toast.warning('Monto inválido'); return }
 
   const payload = { categoria: form.value.categoria, monto: form.value.monto, descripcion: form.value.descripcion, fecha: form.value.fecha }
   try {
@@ -113,7 +116,7 @@ async function guardar() {
     else await insert('ahorros', payload)
     cancelar()
     await cargar()
-  } catch (e: any) { alert('Error: ' + e.message) }
+  } catch (e: any) { toast.error(mensajeAmigable(e)) }
 }
 
 function editar(a: Ahorro) {
@@ -125,7 +128,7 @@ function editar(a: Ahorro) {
 async function eliminar(id: number) {
   if (!confirm('¿Eliminar este ahorro?')) return
   try { await remove('ahorros', id); await cargar() }
-  catch (e: any) { alert('Error: ' + e.message) }
+  catch (e: any) { toast.error(mensajeAmigable(e)) }
 }
 
 function cancelar() {

@@ -229,6 +229,9 @@ import { ref, computed, onMounted } from 'vue'
 import NavbarMobile from '@/components/NavbarMobile.vue'
 import { insert, update, remove, select, selectByMonth } from '@/services/dataService'
 import { getDolarBlue } from '@/services/dolarService'
+import { useToast, mensajeAmigable } from '@/composables/useToast'
+
+const toast = useToast()
 
 interface Tarjeta { id: number; nombre: string; banco: string; tipo: string; red: string; limite: number; color: string }
 interface GastoTarjeta { id: number; tarjeta_id: number; descripcion: string; monto: number; monto_ars?: number; moneda: string; cuotas: number; fecha: string; categoria: string }
@@ -311,20 +314,20 @@ function abrirFormTarjeta(t?: Tarjeta) {
 }
 
 async function guardarTarjeta() {
-  if (!formTarjeta.value.nombre.trim()) { alert('Ingresá un nombre'); return }
+  if (!formTarjeta.value.nombre.trim()) { toast.warning('Ingresá un nombre'); return }
   const payload = { ...formTarjeta.value }
   try {
     if (editTarjetaId.value) await update('tarjetas', editTarjetaId.value, payload)
     else await insert('tarjetas', payload)
     showFormTarjeta.value = false
     await cargar()
-  } catch (e: any) { alert('Error: ' + e.message) }
+  } catch (e: any) { toast.error(mensajeAmigable(e)) }
 }
 
 async function eliminarTarjeta(id: number) {
   if (!confirm('¿Eliminar esta tarjeta y todos sus gastos?')) return
   try { await remove('tarjetas', id); tarjetaSeleccionada.value = null; await cargar() }
-  catch (e: any) { alert('Error: ' + e.message) }
+  catch (e: any) { toast.error(mensajeAmigable(e)) }
 }
 
 function abrirFormGasto() {
@@ -333,8 +336,8 @@ function abrirFormGasto() {
 }
 
 async function guardarGasto() {
-  if (!formGasto.value.monto || formGasto.value.monto <= 0) { alert('Monto inválido'); return }
-  if (!formGasto.value.descripcion.trim()) { alert('Ingresá una descripción'); return }
+  if (!formGasto.value.monto || formGasto.value.monto <= 0) { toast.warning('Monto inválido'); return }
+  if (!formGasto.value.descripcion.trim()) { toast.warning('Ingresá una descripción'); return }
   const monto_ars = formGasto.value.moneda === 'USD' && dolarVenta.value
     ? Math.round(formGasto.value.monto * dolarVenta.value) : formGasto.value.monto
 
@@ -352,13 +355,13 @@ async function guardarGasto() {
     await insert('gastos_tarjeta', payload)
     showFormGasto.value = false
     await cargar()
-  } catch (e: any) { alert('Error: ' + e.message) }
+  } catch (e: any) { toast.error(mensajeAmigable(e)) }
 }
 
 async function eliminarGasto(id: number) {
   if (!confirm('¿Eliminar este gasto?')) return
   try { await remove('gastos_tarjeta', id); await cargar() }
-  catch (e: any) { alert('Error: ' + e.message) }
+  catch (e: any) { toast.error(mensajeAmigable(e)) }
 }
 
 function darken(hex: string) {

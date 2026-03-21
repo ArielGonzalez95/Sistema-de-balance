@@ -39,6 +39,9 @@
     <div class="card mb-3">
       <div class="card-body" style="padding:8px 14px!important">
         <div v-if="cargandoMiembros" style="font-size:13px;color:var(--clr-muted);padding:8px 0;">Cargando...</div>
+        <div v-else-if="miembros.length === 0" style="font-size:13px;color:var(--clr-muted);padding:8px 0;text-align:center;">
+          <i class="bi bi-people me-1"></i>No existen miembros activos que comparten este tablero.
+        </div>
         <div v-for="m in miembros" :key="m.user_id"
           class="d-flex justify-content-between align-items-center py-2"
           style="border-bottom:1px solid var(--clr-border);">
@@ -166,6 +169,9 @@ import { getDolarBlue, type Cotizacion } from '@/services/dolarService'
 import { select } from '@/services/dataService'
 import { useAuthStore } from '@/store/authStore'
 import { supabase } from '@/supabaseClient'
+import { useToast, mensajeAmigable } from '@/composables/useToast'
+
+const toast = useToast()
 
 const authStore = useAuthStore()
 const router = useRouter()
@@ -177,8 +183,8 @@ const renombrando = ref(false)
 async function renombrar() {
   if (!nombreEspacio.value.trim()) return
   renombrando.value = true
-  try { await authStore.renameSpace(nombreEspacio.value.trim()) }
-  catch (e: any) { alert('Error: ' + e.message) }
+  try { await authStore.renameSpace(nombreEspacio.value.trim()); toast.success('Espacio renombrado.') }
+  catch (e: any) { toast.error(mensajeAmigable(e)) }
   finally { renombrando.value = false }
 }
 

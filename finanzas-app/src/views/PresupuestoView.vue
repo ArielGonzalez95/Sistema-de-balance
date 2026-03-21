@@ -123,6 +123,9 @@
 import { ref, computed, onMounted } from 'vue'
 import NavbarMobile from '@/components/NavbarMobile.vue'
 import { insert, update, remove, select, selectByMonth } from '@/services/dataService'
+import { useToast, mensajeAmigable } from '@/composables/useToast'
+
+const toast = useToast()
 
 interface Presupuesto { id: number; categoria: string; monto: number }
 
@@ -193,12 +196,12 @@ function abrirForm(p?: Presupuesto) {
 async function guardar() {
   let cat = form.value.categoria
   if (cat === '__nueva__') {
-    if (!catPersonalizada.value.trim()) { alert('Ingresá la categoría'); return }
+    if (!catPersonalizada.value.trim()) { toast.warning('Ingresá la categoría'); return }
     cat = catPersonalizada.value.trim()
     if (!categorias.value.includes(cat)) categorias.value.push(cat)
   }
-  if (!cat) { alert('Seleccioná una categoría'); return }
-  if (!form.value.monto || form.value.monto <= 0) { alert('Monto inválido'); return }
+  if (!cat) { toast.warning('Seleccioná una categoría'); return }
+  if (!form.value.monto || form.value.monto <= 0) { toast.warning('Monto inválido'); return }
 
   const payload = { categoria: cat, monto: form.value.monto }
   try {
@@ -206,13 +209,13 @@ async function guardar() {
     else await insert('presupuestos', payload)
     showForm.value = false
     await cargar()
-  } catch (e: any) { alert('Error: ' + e.message) }
+  } catch (e: any) { toast.error(mensajeAmigable(e)) }
 }
 
 async function eliminar(id: number) {
   if (!confirm('¿Eliminar este presupuesto?')) return
   try { await remove('presupuestos', id); await cargar() }
-  catch (e: any) { alert('Error: ' + e.message) }
+  catch (e: any) { toast.error(mensajeAmigable(e)) }
 }
 </script>
 
