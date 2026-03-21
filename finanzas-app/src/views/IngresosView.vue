@@ -104,7 +104,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import NavbarMobile from '@/components/NavbarMobile.vue'
 import { insert, update, remove, selectByMonth } from '@/services/dataService'
 import { useToast, mensajeAmigable } from '@/composables/useToast'
@@ -129,6 +129,7 @@ const form = ref({ monto: 0, categoria: '', descripcion: '', fecha: hoy.toISOStr
 const total = computed(() => ingresos.value.reduce((a, i) => a + Number(i.monto), 0))
 
 onMounted(cargar)
+watch(mes, cargar)
 
 async function cargar() {
   try { ingresos.value = (await selectByMonth('ingresos', 'fecha', mes.value)) ?? [] }
@@ -139,7 +140,6 @@ const cambiarMes = (d: number) => {
   const [y,m] = mes.value.split('-').map(Number)
   const nd = new Date(y, m - 1 + d, 1)
   mes.value = `${nd.getFullYear()}-${String(nd.getMonth()+1).padStart(2,'0')}`
-  cargar()
 }
 
 async function guardar() {

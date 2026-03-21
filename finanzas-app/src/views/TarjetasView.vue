@@ -224,7 +224,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import NavbarMobile from '@/components/NavbarMobile.vue'
 import { insert, update, remove, select, selectByMonth } from '@/services/dataService'
 import { getDolarBlue } from '@/services/dolarService'
@@ -285,11 +285,12 @@ async function cargar() {
   } catch (e) { console.error(e) }
 }
 
+watch(mes, cargar)
+
 const cambiarMes = (d: number) => {
   const [y,m] = mes.value.split('-').map(Number)
   const nd = new Date(y, m - 1 + d, 1)
   mes.value = `${nd.getFullYear()}-${String(nd.getMonth()+1).padStart(2,'0')}`
-  cargar()
 }
 
 const seleccionar = (t: Tarjeta) => {

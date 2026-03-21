@@ -131,7 +131,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import NavbarMobile from '@/components/NavbarMobile.vue'
 import { insert, update, remove, selectByMonth } from '@/services/dataService'
 import { getDolarBlue } from '@/services/dolarService'
@@ -179,6 +179,7 @@ onMounted(async () => {
   await cargar()
   try { const d = await getDolarBlue(); dolarVenta.value = d.venta } catch {}
 })
+watch(mes, cargar)
 
 async function cargar() {
   try { gastos.value = (await selectByMonth('gastos_diarios', 'fecha', mes.value)) ?? [] }
@@ -189,7 +190,6 @@ const cambiarMes = (d: number) => {
   const [y,m] = mes.value.split('-').map(Number)
   const nd = new Date(y, m - 1 + d, 1)
   mes.value = `${nd.getFullYear()}-${String(nd.getMonth()+1).padStart(2,'0')}`
-  cargar()
 }
 
 async function guardar() {
