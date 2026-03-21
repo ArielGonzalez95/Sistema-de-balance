@@ -4,7 +4,7 @@
 
       <!-- Logo -->
       <div class="auth-logo">💰</div>
-      <h1 class="auth-title">Garfios Financieros</h1>
+      <h1 class="auth-title">Manguitos</h1>
       <p class="auth-subtitle">Iniciá sesión en tu cuenta</p>
 
       <!-- Error general -->

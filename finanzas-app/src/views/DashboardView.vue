@@ -7,7 +7,7 @@
         <p class="mb-0" style="font-size:12px;color:var(--clr-muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em">
           {{ authStore.activeSpace?.nombre ?? 'Mi tablero' }}
         </p>
-        <h1 class="page-title">Garfios 💰</h1>
+        <h1 class="page-title">Manguitos 💰</h1>
       </div>
       <button class="btn btn-sm" style="background:var(--clr-surface);border:1px solid var(--clr-border);color:var(--clr-text);border-radius:10px;"
         @click="toggleDark">
