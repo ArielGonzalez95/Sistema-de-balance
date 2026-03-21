@@ -85,11 +85,23 @@ serve(async (req) => {
     await adminSupabase.from('passkeys').update({ counter: newCounter }).eq('id', passkey.id)
     await adminSupabase.from('passkey_challenges').delete().eq('id', challengeData.id)
 
-    // Create session
-    const { data: sessionData, error: sessionError } = await adminSupabase.auth.admin.createSession({
-      user_id: passkey.user_id,
+    // Get user email
+    const { data: { user: authUser } } = await adminSupabase.auth.admin.getUserById(passkey.user_id)
+    if (!authUser?.email) throw new Error('Usuario no encontrado')
+
+    // Generate magic link server-side (no email sent)
+    const { data: linkData, error: linkError } = await adminSupabase.auth.admin.generateLink({
+      type: 'magiclink',
+      email: authUser.email,
     })
-    if (sessionError) throw sessionError
+    if (linkError) throw new Error(linkError.message)
+
+    // Exchange token for session
+    const { data: sessionData, error: sessionError } = await adminSupabase.auth.verifyOtp({
+      token_hash: linkData.properties.hashed_token,
+      type: 'magiclink',
+    })
+    if (sessionError) throw new Error(sessionError.message)
 
     return new Response(JSON.stringify({ verified: true, session: sessionData.session }), {
       headers: { ...CORS, 'Content-Type': 'application/json' }
