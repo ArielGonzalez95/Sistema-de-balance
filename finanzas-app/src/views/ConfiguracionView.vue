@@ -157,9 +157,8 @@
     </button>
 
     <!-- Modal confirmación logout -->
-    <div class="overlay-bg" v-if="showLogoutModal" @click.self="showLogoutModal = false">
+    <div class="overlay-bg modal-center" v-if="showLogoutModal" @click.self="showLogoutModal = false">
       <div class="bottom-sheet" style="text-align:center;">
-        <div class="sheet-handle"></div>
         <div style="font-size:32px;margin-bottom:8px;">👋</div>
         <p class="fw-bold mb-1" style="font-size:17px;">¿Cerrar sesión?</p>
         <p style="font-size:13px;color:var(--clr-muted);margin-bottom:20px;">

@@ -179,6 +179,12 @@ body {
   justify-content: center;
 }
 
+.overlay-bg.modal-center { align-items: center; }
+.overlay-bg.modal-center .bottom-sheet {
+  border-radius: 20px;
+  width: calc(100% - 32px);
+}
+
 .bottom-sheet {
   background: var(--clr-surface);
   border-radius: 20px 20px 0 0;
