@@ -102,12 +102,22 @@
     <div class="card mb-3" v-if="passkeyDisponible">
       <div class="card-body">
         <p style="font-size:13px;color:var(--clr-muted);margin-bottom:12px;">
-          Activá Face ID o tu huella dactilar para ingresar sin contraseña desde este dispositivo.
+          <template v-if="tienePasskey">
+            Tenés Face ID / huella activado en este dispositivo. Podés quitarlo si ya no lo querés usar.
+          </template>
+          <template v-else>
+            Activá Face ID o tu huella dactilar para ingresar sin contraseña desde este dispositivo.
+          </template>
         </p>
-        <button class="btn btn-primary w-100" style="border-radius:10px;" @click="activarPasskey" :disabled="registrandoPasskey">
+        <button v-if="!tienePasskey" class="btn btn-primary w-100" style="border-radius:10px;" @click="activarPasskey" :disabled="registrandoPasskey">
           <span v-if="registrandoPasskey" class="spinner-border spinner-border-sm me-2"></span>
           <i v-else class="bi bi-fingerprint me-2"></i>
           {{ registrandoPasskey ? 'Activando...' : 'Activar Face ID / huella' }}
+        </button>
+        <button v-else class="btn btn-outline-danger w-100" style="border-radius:10px;" @click="quitarPasskey" :disabled="quitandoPasskey">
+          <span v-if="quitandoPasskey" class="spinner-border spinner-border-sm me-2"></span>
+          <i v-else class="bi bi-fingerprint me-2"></i>
+          {{ quitandoPasskey ? 'Quitando...' : 'Quitar llave de acceso' }}
         </button>
       </div>
     </div>
@@ -196,7 +206,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { passkeySupported, registerPasskey } from '@/services/passkeyService'
+import { passkeySupported, registerPasskey, deletePasskey } from '@/services/passkeyService'
 import { useRouter } from 'vue-router'
 import NavbarMobile from '@/components/NavbarMobile.vue'
 import { exportarTodo } from '@/services/excelService'
@@ -355,18 +365,37 @@ async function cargarResumen() {
 
 // ── Passkey ─────────────────────────────────────────────────────────────────
 const passkeyDisponible = ref(false)
+const tienePasskey = ref(false)
 const registrandoPasskey = ref(false)
+const quitandoPasskey = ref(false)
 
 async function activarPasskey() {
   registrandoPasskey.value = true
   try {
     await registerPasskey()
+    tienePasskey.value = true
+    authStore.hasPasskeys = true
     toast.success('¡Llave de acceso activada! Ya podés ingresar con Face ID / huella.')
   } catch (e: any) {
     if (e.name === 'NotAllowedError') toast.warning('Activación cancelada.')
-    else toast.error(e?.message || String(e))
+    else toast.error(mensajeAmigable(e))
   } finally {
     registrandoPasskey.value = false
+  }
+}
+
+async function quitarPasskey() {
+  quitandoPasskey.value = true
+  try {
+    await deletePasskey()
+    tienePasskey.value = false
+    authStore.hasPasskeys = false
+    authStore.biometricVerified = true  // no pedir biometría si la acaba de quitar
+    toast.success('Llave de acceso eliminada.')
+  } catch (e: any) {
+    toast.error(mensajeAmigable(e))
+  } finally {
+    quitandoPasskey.value = false
   }
 }
 
@@ -386,6 +415,7 @@ function formatFecha(f: string) {
 onMounted(async () => {
   nombreEspacio.value = authStore.activeSpace?.nombre ?? ''
   passkeyDisponible.value = await passkeySupported()
+  tienePasskey.value = authStore.hasPasskeys
   await Promise.all([cargarMiembros(), cargarPendientes(), cargarDolar(), cargarResumen()])
 })
 </script>

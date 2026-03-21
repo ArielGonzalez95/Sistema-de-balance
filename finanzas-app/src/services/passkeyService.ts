@@ -67,4 +67,15 @@ export async function loginWithPasskey(email: string): Promise<void> {
   await supabase.auth.setSession(verData.session)
   const authStore = useAuthStore()
   await authStore.init()
+  authStore.biometricVerified = true
+}
+
+export async function deletePasskey(): Promise<void> {
+  const { data: { session } } = await supabase.auth.getSession()
+  if (!session) throw new Error('No hay sesión activa')
+  const { error } = await supabase
+    .from('passkeys')
+    .delete()
+    .eq('user_id', session.user.id)
+  if (error) throw new Error(error.message)
 }
