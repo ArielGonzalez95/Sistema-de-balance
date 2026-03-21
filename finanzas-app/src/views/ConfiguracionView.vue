@@ -152,9 +152,29 @@
     </div>
 
     <!-- ── Cerrar sesión ──────────────────────────────── -->
-    <button class="btn btn-outline-danger w-100 mb-3" style="border-radius:var(--radius-sm);" @click="logout">
+    <button class="btn btn-outline-danger w-100 mb-3" style="border-radius:var(--radius-sm);" @click="showLogoutModal = true">
       <i class="bi bi-box-arrow-right me-2"></i>Cerrar sesión
     </button>
+
+    <!-- Modal confirmación logout -->
+    <div class="overlay-bg" v-if="showLogoutModal" @click.self="showLogoutModal = false">
+      <div class="bottom-sheet" style="text-align:center;">
+        <div class="sheet-handle"></div>
+        <div style="font-size:32px;margin-bottom:8px;">👋</div>
+        <p class="fw-bold mb-1" style="font-size:17px;">¿Cerrar sesión?</p>
+        <p style="font-size:13px;color:var(--clr-muted);margin-bottom:20px;">
+          Vas a salir de tu cuenta de Manguitos.
+        </p>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-secondary flex-fill" style="border-radius:10px;" @click="showLogoutModal = false">
+            Cancelar
+          </button>
+          <button class="btn btn-danger flex-fill" style="border-radius:10px;" @click="logout">
+            <i class="bi bi-box-arrow-right me-1"></i>Sí, cerrar sesión
+          </button>
+        </div>
+      </div>
+    </div>
 
     <NavbarMobile />
   </div>
@@ -319,8 +339,10 @@ async function cargarResumen() {
 }
 
 // ── Auth ───────────────────────────────────────────────────────────────────
+const showLogoutModal = ref(false)
+
 async function logout() {
-  if (!confirm('¿Cerrar sesión?')) return
+  showLogoutModal.value = false
   await authStore.logout()
   router.push('/login')
 }
