@@ -9,14 +9,13 @@
       <i class="bi bi-plus-lg"></i>
     </button>
 
-    <!-- Mes selector -->
+    <!-- Mes selector (sin límite de mes actual — necesario para ver cuotas futuras) -->
     <div class="d-flex align-items-center gap-2 mb-3">
       <button class="btn btn-sm btn-outline-secondary" style="border-radius:8px;" @click="cambiarMes(-1)">
         <i class="bi bi-chevron-left"></i>
       </button>
       <span style="font-size:13px;font-weight:600;color:var(--clr-text);flex:1;text-align:center;">{{ labelMes }}</span>
-      <button class="btn btn-sm btn-outline-secondary" style="border-radius:8px;"
-        @click="cambiarMes(1)" :disabled="mes >= mesActual">
+      <button class="btn btn-sm btn-outline-secondary" style="border-radius:8px;" @click="cambiarMes(1)">
         <i class="bi bi-chevron-right"></i>
       </button>
     </div>
@@ -94,10 +93,17 @@
 
       <div v-for="g in gastosSeleccionados" :key="g.id" class="fin-item">
         <div style="flex:1;min-width:0;">
-          <div class="fi-main">{{ g.descripcion }}</div>
+          <div class="fi-main">
+            {{ g.descripcion }}
+            <span v-if="g.cuotas > 1" style="font-size:11px;color:var(--clr-muted);font-weight:400;">
+              ({{ g.cuota_nro }}/{{ g.cuotas }})
+            </span>
+          </div>
           <div class="fi-sub">
             <span class="cat-badge me-1" v-if="g.categoria">{{ g.categoria }}</span>
-            <span v-if="g.cuotas > 1" class="badge bg-secondary me-1" style="font-size:10px;">{{ g.cuotas }} cuotas</span>
+            <span v-if="g.cuotas > 1" class="badge bg-secondary me-1" style="font-size:10px;">
+              cuota {{ g.cuota_nro }}/{{ g.cuotas }}
+            </span>
             {{ g.fecha }}
           </div>
         </div>
@@ -106,7 +112,7 @@
             <div class="text-expense fw-bold" style="font-size:14px;">${{ Number(g.monto_ars || g.monto).toLocaleString() }}</div>
             <div v-if="g.moneda === 'USD'" style="font-size:11px;color:var(--clr-muted);">u$d{{ g.monto }}</div>
           </div>
-          <button class="btn btn-icon btn-outline-danger" @click="eliminarGasto(g.id)">
+          <button class="btn btn-icon btn-outline-danger" @click="eliminarGasto(g)">
             <i class="bi bi-trash" style="font-size:12px;"></i>
           </button>
         </div>
@@ -182,18 +188,21 @@
             <button :class="{ active: formGasto.moneda === 'USD' }" @click="formGasto.moneda = 'USD'">USD u$d</button>
           </div>
         </div>
+
         <div class="mb-3">
-          <label class="form-label">Monto ({{ formGasto.moneda }})</label>
+          <label class="form-label">Monto total ({{ formGasto.moneda }})</label>
           <input type="number" class="form-control" v-model.number="formGasto.monto"
             :placeholder="formGasto.moneda === 'USD' ? 'Ej: 50' : 'Ej: 15000'" inputmode="decimal" />
           <div v-if="formGasto.moneda === 'USD' && dolarVenta" class="mt-1" style="font-size:12px;color:var(--clr-muted);">
             ≈ ${{ (formGasto.monto * dolarVenta).toLocaleString() }} ARS
           </div>
         </div>
+
         <div class="mb-3">
           <label class="form-label">Descripción</label>
           <input type="text" class="form-control" v-model="formGasto.descripcion" placeholder="Ej: Netflix" />
         </div>
+
         <div class="row g-2 mb-3">
           <div class="col-6">
             <label class="form-label">Categoría</label>
@@ -207,8 +216,19 @@
             <input type="number" class="form-control" v-model.number="formGasto.cuotas" min="1" max="48" />
           </div>
         </div>
+
+        <!-- Preview cuotas -->
+        <div v-if="formGasto.cuotas > 1 && formGasto.monto > 0" class="cuota-preview mb-3">
+          <i class="bi bi-info-circle me-1" style="color:var(--clr-primary);"></i>
+          <span>
+            {{ formGasto.cuotas }} cuotas de
+            <strong>${{ montoPorCuotaPreview.toLocaleString() }}</strong>
+            desde {{ labelMesFecha(formGasto.fecha) }}
+          </span>
+        </div>
+
         <div class="mb-3">
-          <label class="form-label">Fecha</label>
+          <label class="form-label">Fecha de compra</label>
           <input type="date" class="form-control" v-model="formGasto.fecha" />
         </div>
 
@@ -226,14 +246,18 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue'
 import NavbarMobile from '@/components/NavbarMobile.vue'
-import { insert, update, remove, select, selectByMonth } from '@/services/dataService'
+import { insert, remove, select, selectByMonth, update } from '@/services/dataService'
 import { getDolarBlue } from '@/services/dolarService'
 import { useToast, mensajeAmigable } from '@/composables/useToast'
 
 const toast = useToast()
 
 interface Tarjeta { id: number; nombre: string; banco: string; tipo: string; red: string; limite: number; color: string }
-interface GastoTarjeta { id: number; tarjeta_id: number; descripcion: string; monto: number; monto_ars?: number; moneda: string; cuotas: number; fecha: string; categoria: string }
+interface GastoTarjeta {
+  id: number; tarjeta_id: number; descripcion: string
+  monto: number; monto_ars?: number; moneda: string
+  cuotas: number; cuota_nro: number; fecha: string; categoria: string
+}
 
 const hoy = new Date()
 const mesActual = `${hoy.getFullYear()}-${String(hoy.getMonth()+1).padStart(2,'0')}`
@@ -268,6 +292,14 @@ const formTarjeta = ref({ nombre: '', banco: '', tipo: 'credito', red: 'Visa', l
 const showFormGasto = ref(false)
 const categoriasGasto = ['Supermercado','Comida','Ropa','Electrónica','Viajes','Servicios','Salud','Ocio','Otros']
 const formGasto = ref({ monto: 0, moneda: 'ARS', descripcion: '', categoria: '', cuotas: 1, fecha: hoy.toISOString().slice(0,10) })
+
+const montoPorCuotaPreview = computed(() => {
+  if (!formGasto.value.cuotas || formGasto.value.cuotas < 1) return 0
+  const total = formGasto.value.moneda === 'USD' && dolarVenta.value
+    ? Math.round(formGasto.value.monto * dolarVenta.value)
+    : formGasto.value.monto
+  return Math.round(total / formGasto.value.cuotas)
+})
 
 onMounted(async () => {
   await cargar()
@@ -338,30 +370,54 @@ function abrirFormGasto() {
 async function guardarGasto() {
   if (!formGasto.value.monto || formGasto.value.monto <= 0) { toast.warning('Monto inválido'); return }
   if (!formGasto.value.descripcion.trim()) { toast.warning('Ingresá una descripción'); return }
-  const monto_ars = formGasto.value.moneda === 'USD' && dolarVenta.value
-    ? Math.round(formGasto.value.monto * dolarVenta.value) : formGasto.value.monto
 
-  const payload = {
-    tarjeta_id: tarjetaSeleccionada.value!.id,
-    monto: formGasto.value.monto,
-    monto_ars,
-    moneda: formGasto.value.moneda,
-    descripcion: formGasto.value.descripcion,
-    categoria: formGasto.value.categoria,
-    cuotas: formGasto.value.cuotas || 1,
-    fecha: formGasto.value.fecha,
-  }
+  const cuotas = Math.max(1, Math.floor(formGasto.value.cuotas || 1))
+  const montoTotalArs = formGasto.value.moneda === 'USD' && dolarVenta.value
+    ? Math.round(formGasto.value.monto * dolarVenta.value)
+    : formGasto.value.monto
+
+  // Monto por cuota (en cada moneda)
+  const montoCuota    = formGasto.value.monto / cuotas
+  const montoCuotaArs = Math.round(montoTotalArs / cuotas)
+
   try {
-    await insert('gastos_tarjeta', payload)
+    for (let i = 0; i < cuotas; i++) {
+      await insert('gastos_tarjeta', {
+        tarjeta_id:  tarjetaSeleccionada.value!.id,
+        monto:       montoCuota,
+        monto_ars:   montoCuotaArs,
+        moneda:      formGasto.value.moneda,
+        descripcion: formGasto.value.descripcion,
+        categoria:   formGasto.value.categoria,
+        cuotas,
+        cuota_nro:   i + 1,
+        fecha:       addMeses(formGasto.value.fecha, i),
+      })
+    }
     showFormGasto.value = false
     await cargar()
   } catch (e: any) { toast.error(mensajeAmigable(e)) }
 }
 
-async function eliminarGasto(id: number) {
-  if (!confirm('¿Eliminar este gasto?')) return
-  try { await remove('gastos_tarjeta', id); await cargar() }
+async function eliminarGasto(g: GastoTarjeta) {
+  const msg = g.cuotas > 1
+    ? `¿Eliminar la cuota ${g.cuota_nro}/${g.cuotas} de "${g.descripcion}"?`
+    : `¿Eliminar "${g.descripcion}"?`
+  if (!confirm(msg)) return
+  try { await remove('gastos_tarjeta', g.id); await cargar() }
   catch (e: any) { toast.error(mensajeAmigable(e)) }
+}
+
+// Suma la fecha de compra + n meses, preservando el día
+function addMeses(fecha: string, n: number): string {
+  const [y, m, d] = fecha.split('-').map(Number)
+  const dt = new Date(y, m - 1 + n, d)
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`
+}
+
+function labelMesFecha(fecha: string): string {
+  const [, m, ] = fecha.split('-')
+  return meses[parseInt(m) - 1]
 }
 
 function darken(hex: string) {
@@ -372,3 +428,14 @@ function darken(hex: string) {
   return `#${r.toString(16).padStart(2,'0')}${g.toString(16).padStart(2,'0')}${b.toString(16).padStart(2,'0')}`
 }
 </script>
+
+<style scoped>
+.cuota-preview {
+  background: rgba(79,70,229,.08);
+  border: 1px solid rgba(79,70,229,.2);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  color: var(--clr-text);
+}
+</style>
