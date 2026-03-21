@@ -80,7 +80,7 @@ const isSecondaryActive = computed(() => secondary.some(i => isActive(i.to)))
 /* ── Menú secundario ── */
 .nav-more-menu {
   position: fixed;
-  bottom: var(--nav-height);
+  bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
   left: 0;
   right: 0;
   z-index: 998;
@@ -122,10 +122,12 @@ const isSecondaryActive = computed(() => secondary.some(i => isActive(i.to)))
   bottom: 0;
   left: 0;
   right: 0;
-  height: var(--nav-height);
+  height: calc(var(--nav-height) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
   background: var(--clr-nav);
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+  padding-top: 6px;
   z-index: 999;
   box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.06);
 }
