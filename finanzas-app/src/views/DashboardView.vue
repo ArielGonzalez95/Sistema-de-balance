@@ -232,7 +232,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onActivated } from 'vue'
 import NavbarMobile from '@/components/NavbarMobile.vue'
-import { selectByMonth, select } from '@/services/dataService'
+import { selectByMonth, select, selectGastosFijosParaMes } from '@/services/dataService'
 import { getDolarBlue, type Cotizacion } from '@/services/dolarService'
 import { useAuthStore } from '@/store/authStore'
 
@@ -306,7 +306,7 @@ async function cargarDatos() {
     const [ingresos, gDiarios, gFijos, tarjetas, gTarjeta, ahorros, presupuestos, ultimos, inversiones] = await Promise.all([
       selectByMonth('ingresos',       'fecha', mes),
       selectByMonth('gastos_diarios', 'fecha', mes),
-      select('gastos_fijos'),
+      selectGastosFijosParaMes(mes),
       select('tarjetas'),
       selectByMonth('gastos_tarjeta', 'fecha', mes),
       select('ahorros'),
