@@ -18,3 +18,9 @@ export async function getDolarOficial(): Promise<Cotizacion> {
   if (!res.ok) throw new Error('No se pudo obtener la cotización oficial')
   return res.json()
 }
+
+export async function getDolarCripto(): Promise<Cotizacion> {
+  const res = await fetch('https://dolarapi.com/v1/dolares/cripto')
+  if (!res.ok) throw new Error('No se pudo obtener la cotización cripto')
+  return res.json()
+}

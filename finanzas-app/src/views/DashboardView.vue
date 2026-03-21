@@ -61,11 +61,13 @@
       </button>
     </div>
 
-    <!-- Dólar Blue -->
-    <div class="dolar-card mb-3" v-if="dolar">
+    <!-- Dólar Blue (tappable) -->
+    <div class="dolar-card mb-3" v-if="dolar" @click="showDolares = true" style="cursor:pointer;">
       <div class="d-flex justify-content-between align-items-center">
         <div>
-          <p class="mb-0" style="font-size:11px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:.05em;">Dólar Blue</p>
+          <p class="mb-0" style="font-size:11px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:.05em;">
+            Dólar Blue <i class="bi bi-chevron-down" style="font-size:10px;opacity:.6;"></i>
+          </p>
           <p class="mb-0" style="font-size:11px;color:#64748b;margin-top:2px;">
             {{ formatFechaDolar(dolar.fechaActualizacion) }}
           </p>
@@ -82,6 +84,36 @@
     </div>
     <div class="dolar-card mb-3" v-else-if="cargandoDolar" style="opacity:.6;">
       <p class="mb-0" style="font-size:13px;color:#94a3b8;">Cargando cotización...</p>
+    </div>
+
+    <!-- Modal cotizaciones -->
+    <div class="overlay-bg" v-if="showDolares" @click.self="showDolares = false">
+      <div class="bottom-sheet">
+        <div class="sheet-handle"></div>
+        <p class="fw-bold mb-3" style="font-size:16px;color:var(--clr-text);">Cotizaciones del día</p>
+
+        <div v-for="c in cotizacionesDetalle" :key="c.casa" class="dolar-row">
+          <div class="d-flex align-items-center gap-2">
+            <span class="dolar-dot" :style="`background:${c.color}`"></span>
+            <div>
+              <div style="font-size:14px;font-weight:700;color:var(--clr-text);">{{ c.label }}</div>
+              <div style="font-size:11px;color:var(--clr-muted);">{{ formatFechaDolar(c.fecha) }}</div>
+            </div>
+          </div>
+          <div class="text-end">
+            <div style="font-size:13px;color:var(--clr-muted);">
+              Compra <strong style="color:var(--clr-text);">${{ c.compra.toLocaleString() }}</strong>
+            </div>
+            <div style="font-size:13px;color:var(--clr-muted);">
+              Venta <strong style="color:#4ade80;">${{ c.venta.toLocaleString() }}</strong>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-outline-secondary w-100 mt-3" style="border-radius:10px;" @click="showDolares = false">
+          Cerrar
+        </button>
+      </div>
     </div>
 
     <!-- Balance grande -->
@@ -233,7 +265,7 @@
 import { ref, computed, onMounted, onActivated } from 'vue'
 import NavbarMobile from '@/components/NavbarMobile.vue'
 import { selectByMonth, select, selectGastosFijosParaMes } from '@/services/dataService'
-import { getDolarBlue, type Cotizacion } from '@/services/dolarService'
+import { getDolarBlue, getDolarOficial, getDolarCripto, type Cotizacion } from '@/services/dolarService'
 import { useAuthStore } from '@/store/authStore'
 
 const authStore = useAuthStore()
@@ -251,8 +283,11 @@ const nombreMes = computed(() => {
 const anio = computed(() => mesSeleccionado.value.split('-')[0])
 
 const darkMode = ref(false)
-const dolar = ref<Cotizacion | null>(null)
+const dolar         = ref<Cotizacion | null>(null)
+const dolarOficial  = ref<Cotizacion | null>(null)
+const dolarCripto   = ref<Cotizacion | null>(null)
 const cargandoDolar = ref(true)
+const showDolares   = ref(false)
 
 const totalIngresos     = ref(0)
 const totalGastosDiarios = ref(0)
@@ -332,9 +367,12 @@ async function cargarDatos() {
 
 async function cargarDolar() {
   try {
-    dolar.value = await getDolarBlue()
-  } catch {
-    dolar.value = null
+    const [blue, oficial, cripto] = await Promise.allSettled([
+      getDolarBlue(), getDolarOficial(), getDolarCripto(),
+    ])
+    dolar.value        = blue.status    === 'fulfilled' ? blue.value    : null
+    dolarOficial.value = oficial.status === 'fulfilled' ? oficial.value : null
+    dolarCripto.value  = cripto.status  === 'fulfilled' ? cripto.value  : null
   } finally {
     cargandoDolar.value = false
   }
@@ -347,6 +385,14 @@ function sum(arr: any[] | null, campo = 'monto') {
 function formatFechaDolar(f: string) {
   return new Date(f).toLocaleString('es-AR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })
 }
+
+const cotizacionesDetalle = computed(() => {
+  const items = []
+  if (dolar.value)        items.push({ ...dolar.value,        label: 'Dólar Blue',    color: '#4ade80', fecha: dolar.value.fechaActualizacion })
+  if (dolarOficial.value) items.push({ ...dolarOficial.value, label: 'Dólar Oficial', color: '#60a5fa', fecha: dolarOficial.value.fechaActualizacion })
+  if (dolarCripto.value)  items.push({ ...dolarCripto.value,  label: 'Dólar Cripto',  color: '#f59e0b', fecha: dolarCripto.value.fechaActualizacion })
+  return items
+})
 
 function pctSeg(valor: number) {
   if (!totalGastos.value) return 0
@@ -361,6 +407,21 @@ const pctBalance = computed(() => {
 
 <style scoped>
 .text-warning-app { color: var(--clr-warning) !important; }
+
+.dolar-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--clr-border);
+}
+.dolar-row:last-of-type { border-bottom: none; }
+.dolar-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
 
 /* ── Estadísticas ── */
 .stacked-bar {
