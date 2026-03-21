@@ -58,11 +58,12 @@ const primary = [
 ]
 
 const secondary = [
-  { to: '/gastos-fijos',  icon: 'bi-receipt',       label: 'Fijos'       },
-  { to: '/presupuesto',   icon: 'bi-pie-chart',     label: 'Presupuesto' },
-  { to: '/ahorro',        icon: 'bi-piggy-bank',    label: 'Ahorros'     },
-  { to: '/inversiones',   icon: 'bi-graph-up-arrow',label: 'Inversiones' },
-  { to: '/config',        icon: 'bi-gear',          label: 'Config'      },
+  { to: '/gastos-fijos',  icon: 'bi-receipt',        label: 'Fijos'       },
+  { to: '/presupuesto',   icon: 'bi-pie-chart',      label: 'Presupuesto' },
+  { to: '/ahorro',        icon: 'bi-piggy-bank',     label: 'Ahorros'     },
+  { to: '/inversiones',   icon: 'bi-graph-up-arrow', label: 'Inversiones' },
+  { to: '/cripto',        icon: 'bi-currency-bitcoin',label: 'Cripto'     },
+  { to: '/config',        icon: 'bi-gear',           label: 'Config'      },
 ]
 
 const isActive = (path: string) => route.path === path

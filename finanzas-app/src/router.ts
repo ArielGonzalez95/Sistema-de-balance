@@ -13,6 +13,7 @@ import PresupuestoView  from './views/PresupuestoView.vue'
 import AhorroView       from './views/AhorroView.vue'
 import ConfiguracionView  from './views/ConfiguracionView.vue'
 import InversionesView    from './views/InversionesView.vue'
+import CriptoView         from './views/CriptoView.vue'
 
 const routes = [
   // Públicas
@@ -28,6 +29,7 @@ const routes = [
   { path: '/presupuesto',    name: 'presupuesto',    component: PresupuestoView  },
   { path: '/ahorro',         name: 'ahorro',         component: AhorroView       },
   { path: '/inversiones',    name: 'inversiones',    component: InversionesView   },
+  { path: '/cripto',         name: 'cripto',         component: CriptoView        },
   { path: '/config',         name: 'config',         component: ConfiguracionView },
 ]
 
