@@ -57,8 +57,43 @@ export const useAuthStore = defineStore('auth', () => {
       role:   m.role,
     }))
 
+    // Si el trigger falló al registrarse, crear perfil+espacio desde el frontend
+    if (spaces.value.length === 0) {
+      await crearEspacioInicial()
+      return loadSpaces()
+    }
+
     if (!activeSpaceId.value || !spaces.value.find(s => s.id === activeSpaceId.value)) {
       if (spaces.value.length > 0) setActiveSpace(spaces.value[0].id)
+    }
+  }
+
+  async function crearEspacioInicial() {
+    if (!user.value) return
+    try {
+      // Crear perfil si no existe
+      await supabase.from('profiles').upsert({
+        id:     user.value.id,
+        email:  user.value.email,
+        nombre: user.value.email?.split('@')[0] ?? 'usuario',
+      }, { onConflict: 'id' })
+
+      // Crear espacio personal
+      const { data: space } = await supabase
+        .from('spaces')
+        .insert({ nombre: 'Mi tablero', owner_id: user.value.id })
+        .select('id')
+        .single()
+
+      if (space) {
+        await supabase.from('space_members').insert({
+          space_id: space.id,
+          user_id:  user.value.id,
+          role:     'admin',
+        })
+      }
+    } catch (e) {
+      console.error('Error creando espacio inicial:', e)
     }
   }
 
