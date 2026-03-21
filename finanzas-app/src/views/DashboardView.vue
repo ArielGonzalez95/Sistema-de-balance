@@ -230,7 +230,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onActivated } from 'vue'
 import NavbarMobile from '@/components/NavbarMobile.vue'
 import { selectByMonth, select } from '@/services/dataService'
 import { getDolarBlue, type Cotizacion } from '@/services/dolarService'
@@ -270,6 +270,7 @@ const porcentajeGasto   = computed(() => {
 })
 
 const ultimosGastos = ref<any[]>([])
+let ultimaCarga = 0
 
 onMounted(async () => {
   const saved = localStorage.getItem('theme')
@@ -278,6 +279,13 @@ onMounted(async () => {
 
   await cargarDatos()
   cargarDolar()
+})
+
+// Al volver al inicio: recarga si los datos están vacíos o tienen +5 min
+onActivated(() => {
+  const sinDatos = totalIngresos.value === 0 && totalGastos.value === 0
+  const stale    = Date.now() - ultimaCarga > 5 * 60_000
+  if (sinDatos || stale) cargarDatos()
 })
 
 const toggleDark = () => {
@@ -317,6 +325,7 @@ async function cargarDatos() {
     totalPresupuesto.value   = sum(presupuestos)
     totalInversiones.value   = (inversiones ?? []).reduce((s: number, i: any) => s + Number(i.monto_actual ?? i.monto_invertido), 0)
     ultimosGastos.value      = (ultimos ?? []).slice(0, 4)
+    ultimaCarga              = Date.now()
     void tarjetas
   } catch (e) {
     console.error('Error cargando dashboard:', e)

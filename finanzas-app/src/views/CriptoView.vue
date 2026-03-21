@@ -203,7 +203,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted, onActivated, onDeactivated } from 'vue'
 import NavbarMobile from '@/components/NavbarMobile.vue'
 import { getCoinPrices, getChart24h, searchCoins, type CoinPrice, type CoinSearchResult } from '@/services/cryptoService'
 import { getDolarBlue } from '@/services/dolarService'
@@ -234,11 +234,19 @@ let buscarTimeout: ReturnType<typeof setTimeout> | null = null
 
 onMounted(async () => {
   await cargar()
-  autoRefresh = setInterval(cargar, 120_000)
   try { const d = await getDolarBlue(); dolarVenta.value = d.venta } catch {}
 })
 
-onUnmounted(() => { if (autoRefresh) clearInterval(autoRefresh) })
+// El intervalo solo corre cuando la sección está visible
+onActivated(() => {
+  autoRefresh = setInterval(cargar, 120_000)
+})
+
+onDeactivated(() => {
+  if (autoRefresh) { clearInterval(autoRefresh); autoRefresh = null }
+})
+
+onUnmounted(() => { if (autoRefresh) { clearInterval(autoRefresh); autoRefresh = null } })
 
 async function cargar() {
   if (!monedas.value.length) { precios.value = []; return }
