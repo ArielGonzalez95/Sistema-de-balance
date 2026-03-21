@@ -1,16 +1,21 @@
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts"
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
-import { verifyRegistrationResponse } from "npm:@simplewebauthn/server@9"
+import { decodeSync } from "npm:cbor-x@1"
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
-function uint8ToBase64(arr: Uint8Array): string {
-  let binary = ''
-  for (let i = 0; i < arr.length; i++) binary += String.fromCharCode(arr[i])
-  return btoa(binary)
+function fromBase64url(str: string): Uint8Array {
+  const b64 = str.replace(/-/g, '+').replace(/_/g, '/')
+  return Uint8Array.from(atob(b64), c => c.charCodeAt(0))
+}
+
+function toBase64url(buf: Uint8Array): string {
+  let str = ''
+  for (let i = 0; i < buf.length; i++) str += String.fromCharCode(buf[i])
+  return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '')
 }
 
 serve(async (req) => {
@@ -35,53 +40,51 @@ serve(async (req) => {
     )
 
     const body = await req.json()
-    const origin = 'https://manguitos-app.vercel.app'
-    const rpID = 'manguitos-app.vercel.app'
 
+    // Verify challenge
     const { data: challengeData } = await adminSupabase
-      .from('passkey_challenges')
-      .select('challenge')
-      .eq('user_id', user.id)
-      .eq('type', 'registration')
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .single()
+      .from('passkey_challenges').select('challenge')
+      .eq('user_id', user.id).eq('type', 'registration')
+      .order('created_at', { ascending: false }).limit(1).single()
 
     if (!challengeData) throw new Error('Challenge no encontrado')
 
-    const verification = await verifyRegistrationResponse({
-      response: body,
-      expectedChallenge: challengeData.challenge,
-      expectedOrigin: origin,
-      expectedRPID: rpID,
-    })
+    const clientData = JSON.parse(new TextDecoder().decode(fromBase64url(body.response.clientDataJSON)))
+    if (clientData.challenge !== challengeData.challenge) throw new Error('Challenge inválido')
 
-    if (!verification.verified || !verification.registrationInfo) {
-      throw new Error('Verificación fallida')
-    }
+    // Parse attestationObject (CBOR) to extract authData
+    const attObj = decodeSync(fromBase64url(body.response.attestationObject))
+    const authData: Uint8Array = attObj.authData
 
-    const { credential } = verification.registrationInfo
+    // Parse authData: 32(rpIdHash) + 1(flags) + 4(counter) + attestedCredData
+    let offset = 37
+    offset += 16 // aaguid
+    const credIdLen = new DataView(authData.buffer, authData.byteOffset).getUint16(offset, false)
+    offset += 2
+    offset += credIdLen // skip credentialId (we use body.id instead)
+
+    // Extract COSE public key
+    const coseKey = decodeSync(authData.slice(offset))
+    const x = toBase64url(coseKey[-2])
+    const y = toBase64url(coseKey[-3])
 
     await adminSupabase.from('passkeys').insert({
       user_id: user.id,
-      credential_id: credential.id,
-      public_key: uint8ToBase64(credential.publicKey),
-      counter: credential.counter,
-      device_type: verification.registrationInfo.credentialDeviceType,
+      credential_id: body.id,
+      public_key: JSON.stringify({ x, y }),
+      counter: new DataView(authData.buffer, authData.byteOffset + 33).getUint32(0, false),
+      device_type: 'platform',
     })
 
-    await adminSupabase.from('passkey_challenges')
-      .delete()
-      .eq('user_id', user.id)
-      .eq('type', 'registration')
+    await adminSupabase.from('passkey_challenges').delete()
+      .eq('user_id', user.id).eq('type', 'registration')
 
     return new Response(JSON.stringify({ verified: true }), {
       headers: { ...CORS, 'Content-Type': 'application/json' }
     })
   } catch (e) {
     return new Response(JSON.stringify({ error: e.message }), {
-      status: 500,
-      headers: { ...CORS, 'Content-Type': 'application/json' }
+      status: 500, headers: { ...CORS, 'Content-Type': 'application/json' }
     })
   }
 })
