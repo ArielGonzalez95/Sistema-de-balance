@@ -137,13 +137,13 @@ const isSecondaryActive = computed(() => secondary.some(i => isActive(i.to)))
   align-items: center;
   justify-content: center;
   text-decoration: none;
-  color: #475569;
+  color: #94a3b8;
   gap: 2px;
   padding: 6px 0;
   transition: color 0.2s;
 }
 
-.nav-item i    { font-size: 20px; line-height: 1; }
+.nav-item i    { font-size: 24px; line-height: 1; }
 .nav-item span { font-size: 10px; font-weight: 500; letter-spacing: 0.01em; }
 .nav-item.active { color: #818cf8; }
 
