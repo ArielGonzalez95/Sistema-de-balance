@@ -250,41 +250,69 @@ async function cargarPendientes() {
   pendientes.value = data ?? []
 }
 
+function withTimeout<T>(promise: Promise<T>, ms = 12000): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((_, reject) =>
+      setTimeout(() => reject(new Error('Tiempo de espera agotado. Revisá tu conexión.')), ms)
+    ),
+  ])
+}
+
 async function invitar() {
   invOk.value = ''
   invError.value = ''
   const email = emailInvitar.value.trim().toLowerCase()
   if (!email) { invError.value = 'Ingresá un email.'; return }
+  if (!authStore.activeSpaceId || !authStore.user?.id) {
+    invError.value = 'No hay espacio activo. Recargá la página.'
+    return
+  }
 
   invitando.value = true
   try {
     // Crear invitación
-    const { error: invErr } = await supabase
-      .from('space_invitations')
-      .upsert({ space_id: authStore.activeSpaceId, email, invited_by: authStore.user.id }, { onConflict: 'space_id,email' })
+    const { error: invErr } = await withTimeout(
+      supabase
+        .from('space_invitations')
+        .upsert(
+          { space_id: authStore.activeSpaceId, email, invited_by: authStore.user.id },
+          { onConflict: 'space_id,email' }
+        )
+    )
     if (invErr) throw new Error(invErr.message)
 
     // Si el usuario ya existe, agregarlo directamente
-    const { data: profile } = await supabase
-      .from('profiles').select('id').eq('email', email).maybeSingle()
+    const { data: profile, error: profErr } = await withTimeout(
+      supabase.from('profiles').select('id').eq('email', email).maybeSingle()
+    )
 
-    if (profile) {
-      await supabase.from('space_members').upsert(
-        { space_id: authStore.activeSpaceId, user_id: profile.id, role: 'member' },
-        { onConflict: 'space_id,user_id' }
+    if (!profErr && profile) {
+      await withTimeout(
+        supabase.from('space_members').upsert(
+          { space_id: authStore.activeSpaceId, user_id: profile.id, role: 'member' },
+          { onConflict: 'space_id,user_id' }
+        )
       )
-      await supabase.from('space_invitations').update({ accepted: true })
-        .eq('space_id', authStore.activeSpaceId).eq('email', email)
+      await withTimeout(
+        supabase.from('space_invitations')
+          .update({ accepted: true })
+          .eq('space_id', authStore.activeSpaceId)
+          .eq('email', email)
+      )
       invOk.value = `${email} fue agregado al espacio.`
-      await cargarMiembros()
+      cargarMiembros().catch(() => {})
     } else {
       invOk.value = `Invitación enviada a ${email}. Se unirá cuando se registre.`
     }
 
     emailInvitar.value = ''
-    await cargarPendientes()
+    cargarPendientes().catch(() => {})
   } catch (e: any) {
-    invError.value = e.message.includes('unique') ? 'Este email ya fue invitado.' : e.message
+    const msg: string = e?.message ?? String(e)
+    invError.value = msg.includes('unique') || msg.includes('duplicate')
+      ? 'Este email ya fue invitado.'
+      : msg || 'Error al enviar la invitación.'
   } finally {
     invitando.value = false
   }
