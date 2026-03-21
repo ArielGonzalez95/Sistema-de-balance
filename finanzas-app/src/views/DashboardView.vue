@@ -281,11 +281,9 @@ onMounted(async () => {
   cargarDolar()
 })
 
-// Al volver al inicio: recarga si los datos están vacíos o tienen +5 min
+// Siempre recargar al volver al inicio para reflejar cambios de otras secciones
 onActivated(() => {
-  const sinDatos = totalIngresos.value === 0 && totalGastos.value === 0
-  const stale    = Date.now() - ultimaCarga > 5 * 60_000
-  if (sinDatos || stale) cargarDatos()
+  cargarDatos()
 })
 
 const toggleDark = () => {
