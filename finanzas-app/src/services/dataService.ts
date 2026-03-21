@@ -4,7 +4,7 @@ import { useAuthStore } from '@/store/authStore'
 // Tablas que requieren space_id en cada operación
 const SPACE_TABLES = new Set([
   'ingresos', 'gastos_diarios', 'gastos_fijos',
-  'ahorros', 'presupuestos', 'tarjetas',
+  'ahorros', 'presupuestos', 'tarjetas', 'inversiones',
 ])
 
 function withSpace(table: string, data: any): any {

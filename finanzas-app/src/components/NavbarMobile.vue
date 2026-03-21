@@ -58,10 +58,11 @@ const primary = [
 ]
 
 const secondary = [
-  { to: '/gastos-fijos',icon: 'bi-receipt',    label: 'Fijos'      },
-  { to: '/presupuesto', icon: 'bi-pie-chart',  label: 'Presupuesto'},
-  { to: '/ahorro',      icon: 'bi-piggy-bank', label: 'Ahorros'    },
-  { to: '/config',      icon: 'bi-gear',       label: 'Config'     },
+  { to: '/gastos-fijos',  icon: 'bi-receipt',       label: 'Fijos'       },
+  { to: '/presupuesto',   icon: 'bi-pie-chart',     label: 'Presupuesto' },
+  { to: '/ahorro',        icon: 'bi-piggy-bank',    label: 'Ahorros'     },
+  { to: '/inversiones',   icon: 'bi-graph-up-arrow',label: 'Inversiones' },
+  { to: '/config',        icon: 'bi-gear',          label: 'Config'      },
 ]
 
 const isActive = (path: string) => route.path === path
@@ -85,15 +86,15 @@ const isSecondaryActive = computed(() => secondary.some(i => isActive(i.to)))
   right: 0;
   z-index: 998;
   background: var(--clr-nav);
-  border-top: 1px solid rgba(255,255,255,0.08);
+  border-top: 1px solid var(--clr-nav-border);
   border-radius: 16px 16px 0 0;
   padding: 16px 12px 8px;
-  box-shadow: 0 -4px 24px rgba(0,0,0,0.25);
+  box-shadow: 0 -4px 24px rgba(0,0,0,0.12);
 }
 
 .nav-more-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 4px;
 }
 
@@ -103,7 +104,7 @@ const isSecondaryActive = computed(() => secondary.some(i => isActive(i.to)))
   align-items: center;
   justify-content: center;
   text-decoration: none;
-  color: #475569;
+  color: var(--clr-nav-icon);
   padding: 12px 4px;
   border-radius: 12px;
   gap: 4px;
@@ -129,7 +130,7 @@ const isSecondaryActive = computed(() => secondary.some(i => isActive(i.to)))
   align-items: flex-start;
   padding-top: 6px;
   z-index: 999;
-  box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: 0 -1px 0 var(--clr-nav-border);
 }
 
 .nav-item {
@@ -139,7 +140,7 @@ const isSecondaryActive = computed(() => secondary.some(i => isActive(i.to)))
   align-items: center;
   justify-content: center;
   text-decoration: none;
-  color: #94a3b8;
+  color: var(--clr-nav-icon);
   gap: 2px;
   padding: 6px 0;
   transition: color 0.2s;

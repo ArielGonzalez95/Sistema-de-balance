@@ -329,7 +329,8 @@ async function cargarResumen() {
     { label: 'Tarjetas',       tabla: 'tarjetas' },
     { label: 'Gastos tarjeta', tabla: 'gastos_tarjeta' },
     { label: 'Presupuestos',   tabla: 'presupuestos' },
-    { label: 'Ahorros',        tabla: 'ahorros' },
+    { label: 'Ahorros',        tabla: 'ahorros'      },
+    { label: 'Inversiones',    tabla: 'inversiones'  },
   ]
   resumenTablas.value = await Promise.all(tablas.map(async ({ label, tabla }) => {
     try { return { label, cantidad: (await select(tabla))?.length ?? 0 } }

@@ -145,6 +145,12 @@
           </div>
         </div>
       </div>
+      <div class="col-6">
+        <div class="sum-card">
+          <div class="sc-label"><i class="bi bi-graph-up-arrow me-1"></i>Inversiones</div>
+          <div class="sc-value text-primary-app">${{ totalInversiones.toLocaleString() }}</div>
+        </div>
+      </div>
     </div>
 
     <!-- Gráfico -->
@@ -205,6 +211,7 @@ const totalGastosDiarios = ref(0)
 const totalGastosFijos  = ref(0)
 const totalTarjetas     = ref(0)
 const totalAhorros      = ref(0)
+const totalInversiones  = ref(0)
 const totalGastos       = computed(() => totalGastosDiarios.value + totalGastosFijos.value + totalTarjetas.value)
 const balance           = computed(() => totalIngresos.value - totalGastos.value)
 
@@ -242,7 +249,7 @@ const cambiarMes = (dir: number) => {
 async function cargarDatos() {
   const mes = mesSeleccionado.value
   try {
-    const [ingresos, gDiarios, gFijos, tarjetas, gTarjeta, ahorros, presupuestos, ultimos] = await Promise.all([
+    const [ingresos, gDiarios, gFijos, tarjetas, gTarjeta, ahorros, presupuestos, ultimos, inversiones] = await Promise.all([
       selectByMonth('ingresos',       'fecha', mes),
       selectByMonth('gastos_diarios', 'fecha', mes),
       select('gastos_fijos'),
@@ -251,15 +258,17 @@ async function cargarDatos() {
       select('ahorros'),
       select('presupuestos'),
       selectByMonth('gastos_diarios', 'fecha', mes),
+      select('inversiones'),
     ])
 
-    totalIngresos.value     = sum(ingresos)
+    totalIngresos.value      = sum(ingresos)
     totalGastosDiarios.value = sum(gDiarios)
-    totalGastosFijos.value  = sum(gFijos)
-    totalTarjetas.value     = sum(gTarjeta, 'monto_ars')
-    totalAhorros.value      = sum(ahorros)
-    totalPresupuesto.value  = sum(presupuestos)
-    ultimosGastos.value     = (ultimos ?? []).slice(0, 4)
+    totalGastosFijos.value   = sum(gFijos)
+    totalTarjetas.value      = sum(gTarjeta, 'monto_ars')
+    totalAhorros.value       = sum(ahorros)
+    totalPresupuesto.value   = sum(presupuestos)
+    totalInversiones.value   = (inversiones ?? []).reduce((s: number, i: any) => s + Number(i.monto_actual ?? i.monto_invertido), 0)
+    ultimosGastos.value      = (ultimos ?? []).slice(0, 4)
     void tarjetas
   } catch (e) {
     console.error('Error cargando dashboard:', e)

@@ -11,7 +11,8 @@ import GastosFijosView  from './views/GastosFijosView.vue'
 import TarjetasView     from './views/TarjetasView.vue'
 import PresupuestoView  from './views/PresupuestoView.vue'
 import AhorroView       from './views/AhorroView.vue'
-import ConfiguracionView from './views/ConfiguracionView.vue'
+import ConfiguracionView  from './views/ConfiguracionView.vue'
+import InversionesView    from './views/InversionesView.vue'
 
 const routes = [
   // Públicas
@@ -26,6 +27,7 @@ const routes = [
   { path: '/tarjetas',       name: 'tarjetas',       component: TarjetasView     },
   { path: '/presupuesto',    name: 'presupuesto',    component: PresupuestoView  },
   { path: '/ahorro',         name: 'ahorro',         component: AhorroView       },
+  { path: '/inversiones',    name: 'inversiones',    component: InversionesView   },
   { path: '/config',         name: 'config',         component: ConfiguracionView },
 ]
 

@@ -16,7 +16,9 @@
   --clr-border: #e2e8f0;
   --clr-text: #1e293b;
   --clr-muted: #64748b;
-  --clr-nav: #0f172a;
+  --clr-nav: #ffffff;
+  --clr-nav-icon: #64748b;
+  --clr-nav-border: rgba(0, 0, 0, 0.08);
   --nav-height: 64px;
   --radius: 16px;
   --radius-sm: 10px;
@@ -31,6 +33,8 @@
   --clr-text: #f1f5f9;
   --clr-muted: #94a3b8;
   --clr-nav: #020617;
+  --clr-nav-icon: #94a3b8;
+  --clr-nav-border: rgba(255, 255, 255, 0.06);
   --clr-primary-light: #1e1b4b;
   --clr-income-light: #052e16;
   --clr-expense-light: #450a0a;
