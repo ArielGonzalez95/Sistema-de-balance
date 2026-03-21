@@ -364,7 +364,7 @@ async function activarPasskey() {
     toast.success('¡Llave de acceso activada! Ya podés ingresar con Face ID / huella.')
   } catch (e: any) {
     if (e.name === 'NotAllowedError') toast.warning('Activación cancelada.')
-    else toast.error(mensajeAmigable(e))
+    else toast.error(e?.message || String(e))
   } finally {
     registrandoPasskey.value = false
   }
