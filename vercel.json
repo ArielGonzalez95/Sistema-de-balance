@@ -1,0 +1,5 @@
+{
+  "buildCommand": "cd finanzas-app && npm install && npm run build",
+  "outputDirectory": "finanzas-app/dist",
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+}
