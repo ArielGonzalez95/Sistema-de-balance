@@ -12,15 +12,12 @@ import TarjetasView     from './views/TarjetasView.vue'
 import PresupuestoView  from './views/PresupuestoView.vue'
 import AhorroView       from './views/AhorroView.vue'
 import ConfiguracionView from './views/ConfiguracionView.vue'
-import VerifyBiometricView from './views/VerifyBiometricView.vue'
 
 const routes = [
   // Públicas
   { path: '/login',          name: 'login',          component: LoginView,         meta: { public: true } },
   { path: '/register',       name: 'register',       component: RegisterView,      meta: { public: true } },
   { path: '/reset-password', name: 'reset-password', component: ResetPasswordView, meta: { public: true } },
-  { path: '/verificar',      name: 'verify-biometric', component: VerifyBiometricView, meta: { public: true } },
-
   // Privadas
   { path: '/',               name: 'dashboard',      component: DashboardView    },
   { path: '/ingresos',       name: 'ingresos',       component: IngresosView     },
@@ -45,18 +42,8 @@ router.beforeEach((to) => {
     return { name: 'login' }
   }
 
-  // Verificación biométrica requerida (sesión activa + tiene passkey + aún no verificó)
-  if (
-    authStore.isAuthenticated &&
-    authStore.hasPasskeys &&
-    !authStore.biometricVerified &&
-    to.name !== 'verify-biometric'
-  ) {
-    return { name: 'verify-biometric', query: { redirect: to.fullPath } }
-  }
-
-  // Ruta pública con sesión → dashboard (excepto reset-password y verificar)
-  if (to.meta.public && to.name !== 'reset-password' && to.name !== 'verify-biometric' && authStore.isAuthenticated) {
+  // Ruta pública con sesión → dashboard (excepto reset-password)
+  if (to.meta.public && to.name !== 'reset-password' && authStore.isAuthenticated) {
     return { name: 'dashboard' }
   }
 })

@@ -53,15 +53,6 @@
         {{ cargando ? 'Ingresando...' : 'Iniciar sesión' }}
       </button>
 
-      <div v-if="passkeyDisponible" class="mt-2">
-        <button class="btn w-100 auth-btn" style="background:var(--clr-surface);border:1px solid var(--clr-border);color:var(--clr-text);"
-          @click="loginBiometrico" :disabled="cargandoPasskey">
-          <span v-if="cargandoPasskey" class="spinner-border spinner-border-sm me-2"></span>
-          <i v-else class="bi bi-fingerprint me-2" style="font-size:16px;"></i>
-          {{ cargandoPasskey ? 'Verificando...' : 'Ingresar con Face ID / huella' }}
-        </button>
-      </div>
-
       <div class="auth-footer">
         ¿No tenés cuenta?
         <router-link to="/register" class="auth-link">Registrate</router-link>
@@ -71,10 +62,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/store/authStore'
-import { passkeySupported, loginWithPasskey } from '@/services/passkeyService'
 import { useToast, mensajeAmigable } from '@/composables/useToast'
 
 const router = useRouter()
@@ -85,12 +75,6 @@ const form = ref({ email: '', password: '' })
 const cargando = ref(false)
 const error = ref('')
 const showPass = ref(false)
-const passkeyDisponible = ref(false)
-const cargandoPasskey = ref(false)
-
-onMounted(async () => {
-  passkeyDisponible.value = await passkeySupported()
-})
 
 async function login() {
   error.value = ''
@@ -110,20 +94,7 @@ async function login() {
   }
 }
 
-async function loginBiometrico() {
-  error.value = ''
-  if (!form.value.email) { error.value = 'Ingresá tu email primero.'; return }
-  cargandoPasskey.value = true
-  try {
-    await loginWithPasskey(form.value.email)
-    router.push('/')
-  } catch (e: any) {
-    if (e.name === 'NotAllowedError') error.value = 'Verificación cancelada.'
-    else error.value = mensajeAmigable(e)
-  } finally {
-    cargandoPasskey.value = false
-  }
-}
+
 </script>
 
 <style scoped>

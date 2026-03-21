@@ -13,41 +13,28 @@ export const useAuthStore = defineStore('auth', () => {
   const spaces      = ref<Space[]>([])
   const activeSpaceId = ref<string | null>(localStorage.getItem('activeSpaceId'))
   const pendingInvitations = ref<any[]>([])
-  const biometricVerified = ref(false)  // in-memory: se resetea en cada recarga
-  const hasPasskeys = ref(false)
 
   const isAuthenticated = computed(() => !!user.value)
   const activeSpace     = computed(() => spaces.value.find(s => s.id === activeSpaceId.value) ?? null)
   const isAdmin         = computed(() => activeSpace.value?.role === 'admin')
-
-  async function loadPasskeyStatus() {
-    if (!user.value) { hasPasskeys.value = false; return }
-    const { count } = await supabase
-      .from('passkeys')
-      .select('*', { count: 'exact', head: true })
-      .eq('user_id', user.value.id)
-    hasPasskeys.value = (count ?? 0) > 0
-  }
 
   // ── Init (llamar antes de montar la app) ──────────────────────────────────
   async function init() {
     const { data: { session } } = await supabase.auth.getSession()
     if (session?.user) {
       user.value = session.user
-      await Promise.all([loadSpaces(), checkPendingInvitations(), loadPasskeyStatus()])
+      await Promise.all([loadSpaces(), checkPendingInvitations()])
     }
 
     supabase.auth.onAuthStateChange(async (_event, session) => {
       user.value = session?.user ?? null
       if (session?.user) {
-        await Promise.all([loadSpaces(), checkPendingInvitations(), loadPasskeyStatus()])
+        await Promise.all([loadSpaces(), checkPendingInvitations()])
       } else {
         spaces.value = []
         pendingInvitations.value = []
         activeSpaceId.value = null
         localStorage.removeItem('activeSpaceId')
-        hasPasskeys.value = false
-        biometricVerified.value = false
       }
     })
   }
@@ -150,7 +137,6 @@ export const useAuthStore = defineStore('auth', () => {
   async function login(email: string, password: string) {
     const { error } = await supabase.auth.signInWithPassword({ email, password })
     if (error) throw new Error(error.message)
-    biometricVerified.value = true  // contraseña = identidad verificada
   }
 
   async function register(email: string, password: string) {
@@ -177,11 +163,10 @@ export const useAuthStore = defineStore('auth', () => {
 
   return {
     user, spaces, activeSpaceId, activeSpace, isAdmin,
-    isAuthenticated, pendingInvitations, biometricVerified, hasPasskeys,
+    isAuthenticated, pendingInvitations,
     init, login, register, logout,
     sendPasswordReset, updatePassword,
     setActiveSpace, renameSpace, loadSpaces,
     acceptInvitation, declineInvitation, checkPendingInvitations,
-    loadPasskeyStatus,
   }
 })
