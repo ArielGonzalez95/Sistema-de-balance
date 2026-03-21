@@ -153,14 +153,63 @@
       </div>
     </div>
 
-    <!-- Gráfico -->
-    <div class="card mb-3" v-if="totalIngresos > 0 || totalGastos > 0">
-      <div class="card-body" style="height:260px">
-        <ChartResumen
-          :ingresos="totalIngresos"
-          :gastos-fijos="totalGastosFijos"
-          :gastos-diarios="totalGastosDiarios"
-        />
+    <!-- Estadísticas del mes -->
+    <div class="card mb-3" v-if="totalGastos > 0">
+      <div class="card-body">
+        <p class="section-label mb-3"><i class="bi bi-bar-chart-line me-1"></i>Distribución de egresos</p>
+
+        <!-- Barra apilada -->
+        <div class="stacked-bar mb-3">
+          <div class="sb-seg" style="background:var(--clr-expense)"
+            :style="{ width: pctSeg(totalGastosDiarios) + '%' }" v-if="totalGastosDiarios"></div>
+          <div class="sb-seg" style="background:var(--clr-warning)"
+            :style="{ width: pctSeg(totalGastosFijos) + '%' }" v-if="totalGastosFijos"></div>
+          <div class="sb-seg" style="background:var(--clr-primary)"
+            :style="{ width: pctSeg(totalTarjetas) + '%' }" v-if="totalTarjetas"></div>
+        </div>
+
+        <!-- Detalle por ítem -->
+        <div class="stat-row" v-if="totalGastosDiarios">
+          <span class="stat-dot" style="background:var(--clr-expense)"></span>
+          <span class="stat-label">Gastos diarios</span>
+          <span class="stat-pct">{{ pctSeg(totalGastosDiarios) }}%</span>
+          <span class="stat-val text-expense">${{ totalGastosDiarios.toLocaleString() }}</span>
+        </div>
+        <div class="stat-row" v-if="totalGastosFijos">
+          <span class="stat-dot" style="background:var(--clr-warning)"></span>
+          <span class="stat-label">Gastos fijos</span>
+          <span class="stat-pct">{{ pctSeg(totalGastosFijos) }}%</span>
+          <span class="stat-val" style="color:var(--clr-warning)">${{ totalGastosFijos.toLocaleString() }}</span>
+        </div>
+        <div class="stat-row" v-if="totalTarjetas">
+          <span class="stat-dot" style="background:var(--clr-primary)"></span>
+          <span class="stat-label">Tarjetas</span>
+          <span class="stat-pct">{{ pctSeg(totalTarjetas) }}%</span>
+          <span class="stat-val text-primary-app">${{ totalTarjetas.toLocaleString() }}</span>
+        </div>
+
+        <!-- Divisor -->
+        <div style="border-top:1px solid var(--clr-border);margin:10px 0;"></div>
+
+        <!-- Total gastos y balance -->
+        <div class="stat-row">
+          <span class="stat-dot" style="background:var(--clr-muted)"></span>
+          <span class="stat-label" style="font-weight:700;color:var(--clr-text)">Total egresos</span>
+          <span class="stat-pct"></span>
+          <span class="stat-val fw-bold text-expense">${{ totalGastos.toLocaleString() }}</span>
+        </div>
+        <div class="stat-row" v-if="totalIngresos">
+          <span class="stat-dot" style="background:var(--clr-income)"></span>
+          <span class="stat-label" style="font-weight:700;color:var(--clr-text)">
+            {{ balance >= 0 ? 'Disponible' : 'Déficit' }}
+          </span>
+          <span class="stat-pct" style="font-size:11px;" :class="balance >= 0 ? 'text-income' : 'text-expense'">
+            {{ balance >= 0 ? pctBalance + '%' : '' }}
+          </span>
+          <span class="stat-val fw-bold" :class="balance >= 0 ? 'text-income' : 'text-expense'">
+            {{ balance >= 0 ? '+' : '-' }}${{ Math.abs(balance).toLocaleString() }}
+          </span>
+        </div>
       </div>
     </div>
 
@@ -182,7 +231,6 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import ChartResumen from '@/components/ChartResumen.vue'
 import NavbarMobile from '@/components/NavbarMobile.vue'
 import { selectByMonth, select } from '@/services/dataService'
 import { getDolarBlue, type Cotizacion } from '@/services/dolarService'
@@ -292,8 +340,66 @@ function sum(arr: any[] | null, campo = 'monto') {
 function formatFechaDolar(f: string) {
   return new Date(f).toLocaleString('es-AR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })
 }
+
+function pctSeg(valor: number) {
+  if (!totalGastos.value) return 0
+  return Math.round((valor / totalGastos.value) * 100)
+}
+
+const pctBalance = computed(() => {
+  if (!totalIngresos.value) return 0
+  return Math.round((balance.value / totalIngresos.value) * 100)
+})
 </script>
 
 <style scoped>
 .text-warning-app { color: var(--clr-warning) !important; }
+
+/* ── Estadísticas ── */
+.stacked-bar {
+  display: flex;
+  height: 10px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--clr-border);
+  gap: 2px;
+}
+.sb-seg {
+  border-radius: 4px;
+  transition: width 0.5s ease;
+  min-width: 4px;
+}
+
+.stat-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--clr-border);
+}
+.stat-row:last-child { border-bottom: none; }
+
+.stat-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+.stat-label {
+  flex: 1;
+  font-size: 13px;
+  color: var(--clr-muted);
+}
+.stat-pct {
+  font-size: 12px;
+  color: var(--clr-muted);
+  min-width: 36px;
+  text-align: right;
+}
+.stat-val {
+  font-size: 14px;
+  font-weight: 700;
+  min-width: 90px;
+  text-align: right;
+}
 </style>
