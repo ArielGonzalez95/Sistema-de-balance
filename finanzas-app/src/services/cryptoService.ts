@@ -27,6 +27,15 @@ export async function getCoinPrices(ids: string[]): Promise<CoinPrice[]> {
   return res.json()
 }
 
+export async function getChart24h(id: string): Promise<[number, number][]> {
+  const res = await fetch(
+    `${BASE}/coins/${id}/market_chart?vs_currency=usd&days=1`
+  )
+  if (!res.ok) throw new Error('Error al obtener gráfico')
+  const data = await res.json()
+  return data.prices as [number, number][]
+}
+
 export async function searchCoins(query: string): Promise<CoinSearchResult[]> {
   const res = await fetch(`${BASE}/search?query=${encodeURIComponent(query)}`)
   if (!res.ok) throw new Error('Error en búsqueda')
