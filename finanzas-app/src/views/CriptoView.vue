@@ -2,23 +2,22 @@
   <div class="page">
 
     <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex align-items-center justify-content-between mb-3">
       <div>
         <h1 class="page-title"><i class="bi bi-currency-bitcoin me-2" style="color:#f7931a"></i>Cripto</h1>
         <p v-if="ultimaActualizacion" class="mb-0" style="font-size:11px;color:var(--clr-muted);">
           Actualizado {{ ultimaActualizacion }}
         </p>
       </div>
-      <div class="d-flex gap-2">
-        <button class="btn btn-sm btn-outline-secondary" style="border-radius:10px;" @click="cargar" :disabled="cargando">
-          <i :class="cargando ? 'bi bi-arrow-repeat spin' : 'bi bi-arrow-clockwise'"></i>
-        </button>
-        <button class="btn btn-sm" style="background:var(--clr-primary);color:#fff;border-radius:10px;"
-          @click="mostrarGestionar = true">
-          <i class="bi bi-plus-lg me-1"></i>Gestionar
-        </button>
-      </div>
+      <button class="btn btn-sm btn-outline-secondary" style="border-radius:10px;" @click="cargar" :disabled="cargando">
+        <i :class="cargando ? 'bi bi-arrow-repeat spin' : 'bi bi-arrow-clockwise'"></i>
+      </button>
     </div>
+
+    <!-- FAB -->
+    <button class="fab-add" style="background:#f7931a;" @click="mostrarGestionar = true">
+      <i class="bi bi-plus-lg"></i>
+    </button>
 
     <!-- Totales en ARS si hay dolar -->
     <div v-if="dolarVenta && precios.length" class="sum-card mb-3" style="border-left:4px solid #f7931a">
