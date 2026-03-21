@@ -43,13 +43,17 @@ export async function select(table: string, filters: Record<string, any> = {}) {
 }
 
 export async function selectByMonth(table: string, campoFecha: string, mes: string) {
+  const [y, m] = mes.split('-').map(Number)
   const inicio = `${mes}-01`
-  const fin   = `${mes}-31`
+  // Primer día del mes siguiente — evita fechas inválidas como "2025-02-31"
+  const next = new Date(y, m, 1) // m es 1-based, JS Date months son 0-based → m = mes siguiente
+  const fin  = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-01`
+
   const { data, error } = await supabase
     .from(table)
     .select('*')
     .gte(campoFecha, inicio)
-    .lte(campoFecha, fin)
+    .lt(campoFecha, fin)
     .order(campoFecha, { ascending: false })
   if (error) throw new Error(error.message)
   return data
