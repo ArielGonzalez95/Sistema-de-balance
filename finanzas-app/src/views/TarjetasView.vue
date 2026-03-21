@@ -2,13 +2,12 @@
   <div class="page">
 
     <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-3">
-      <h1 class="page-title"><i class="bi bi-credit-card me-2" style="color:var(--clr-primary)"></i>Tarjetas</h1>
-      <button class="btn btn-sm" style="background:var(--clr-primary);color:#fff;border-radius:10px;"
-        @click="abrirFormTarjeta()">
-        <i class="bi bi-plus-lg"></i>
-      </button>
-    </div>
+    <h1 class="page-title mb-3"><i class="bi bi-credit-card me-2" style="color:var(--clr-primary)"></i>Tarjetas</h1>
+
+    <!-- FAB -->
+    <button class="fab-add" style="background:var(--clr-primary);" @click="abrirFormTarjeta()">
+      <i class="bi bi-plus-lg"></i>
+    </button>
 
     <!-- Mes selector -->
     <div class="d-flex align-items-center gap-2 mb-3">

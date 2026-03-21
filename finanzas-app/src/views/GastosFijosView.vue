@@ -2,13 +2,12 @@
   <div class="page">
 
     <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-3">
-      <h1 class="page-title"><i class="bi bi-receipt me-2" style="color:var(--clr-warning)"></i>Gastos fijos</h1>
-      <button class="btn btn-sm" style="background:var(--clr-warning);color:#fff;border-radius:10px;"
-        @click="mostrarForm = !mostrarForm">
-        <i :class="mostrarForm ? 'bi bi-x-lg' : 'bi bi-plus-lg'"></i>
-      </button>
-    </div>
+    <h1 class="page-title mb-3"><i class="bi bi-receipt me-2" style="color:var(--clr-warning)"></i>Gastos fijos</h1>
+
+    <!-- FAB -->
+    <button class="fab-add" style="background:var(--clr-warning);" @click="mostrarForm = !mostrarForm">
+      <i :class="mostrarForm ? 'bi bi-x-lg' : 'bi bi-plus-lg'"></i>
+    </button>
 
     <!-- Total mensual -->
     <div class="sum-card mb-3" style="border-left:4px solid var(--clr-warning)">

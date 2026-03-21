@@ -2,13 +2,12 @@
   <div class="page">
 
     <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-3">
-      <h1 class="page-title"><i class="bi bi-graph-up-arrow me-2" style="color:var(--clr-primary)"></i>Inversiones</h1>
-      <button class="btn btn-sm" style="background:var(--clr-primary);color:#fff;border-radius:10px;"
-        @click="mostrarForm = !mostrarForm">
-        <i :class="mostrarForm ? 'bi bi-x-lg' : 'bi bi-plus-lg'"></i>
-      </button>
-    </div>
+    <h1 class="page-title mb-3"><i class="bi bi-graph-up-arrow me-2" style="color:var(--clr-primary)"></i>Inversiones</h1>
+
+    <!-- FAB -->
+    <button class="fab-add" style="background:var(--clr-primary);" @click="mostrarForm = !mostrarForm">
+      <i :class="mostrarForm ? 'bi bi-x-lg' : 'bi bi-plus-lg'"></i>
+    </button>
 
     <!-- Resumen -->
     <div class="row g-2 mb-3">
