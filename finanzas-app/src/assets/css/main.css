@@ -1,28 +1,317 @@
-:root {
-  --bg: #ffffff;
-  --text: #222;
+* {
+  box-sizing: border-box;
 }
 
-[data-theme="dark"] {
-  --bg: #121212;
-  --text: #e0e0e0;
-}
-
+html,
 body {
-  background: var(--bg);
-  color: var(--text);
-}
-html[data-theme="dark"] {
-  background: #121212;
-  color: #eee;
-}
-
-html[data-theme="dark"] .card {
-  background: #1e1e1e;
-  color: #eee;
+  background: var(--clr-bg) !important;
+  color: var(--clr-text) !important;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  min-height: 100vh;
+  transition: background 0.3s, color 0.3s;
 }
 
-html[data-theme="dark"] .navbar-mobile {
-  background: #1e1e1e;
-  border-color: #333;
+/* ── Layout ── */
+.page {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 16px 16px calc(var(--nav-height) + 20px);
+}
+
+/* ── Cards ── */
+.card {
+  background: var(--clr-surface) !important;
+  border: 1px solid var(--clr-border) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: var(--shadow) !important;
+  transition: background 0.3s, border-color 0.3s;
+}
+
+.card-body {
+  padding: 16px !important;
+}
+
+/* ── Typography ── */
+.page-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--clr-text);
+  margin: 0;
+}
+
+.section-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--clr-muted);
+  margin-bottom: 10px;
+}
+
+/* ── Amount colors ── */
+.text-income  { color: var(--clr-income)  !important; }
+.text-expense { color: var(--clr-expense) !important; }
+.text-savings { color: var(--clr-savings) !important; }
+.text-primary-app { color: var(--clr-primary) !important; }
+.text-muted   { color: var(--clr-muted)   !important; }
+
+/* ── Summary mini-cards ── */
+.sum-card {
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius);
+  padding: 14px 12px;
+  box-shadow: var(--shadow);
+  transition: background 0.3s;
+}
+.sum-card .sc-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--clr-muted);
+  margin-bottom: 4px;
+}
+.sum-card .sc-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--clr-text);
+}
+
+/* ── List items ── */
+.fin-item {
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: background 0.3s;
+}
+
+.fin-item .fi-main {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--clr-text);
+}
+
+.fin-item .fi-sub {
+  font-size: 12px;
+  color: var(--clr-muted);
+  margin-top: 2px;
+}
+
+/* ── Category badge ── */
+.cat-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--clr-primary-light);
+  color: var(--clr-primary);
+}
+
+/* ── Forms ── */
+.form-control,
+.form-select {
+  background: var(--clr-surface) !important;
+  color: var(--clr-text) !important;
+  border: 1px solid var(--clr-border) !important;
+  border-radius: var(--radius-sm) !important;
+  font-size: 15px;
+  transition: background 0.3s, border-color 0.2s;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--clr-primary) !important;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12) !important;
+  outline: none;
+}
+
+.form-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--clr-text);
+  margin-bottom: 6px;
+}
+
+/* ── Buttons ── */
+.btn {
+  border-radius: var(--radius-sm) !important;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.btn-primary {
+  background: var(--clr-primary) !important;
+  border-color: var(--clr-primary) !important;
+}
+
+.btn-primary:hover,
+.btn-primary:active {
+  background: #4338ca !important;
+  border-color: #4338ca !important;
+}
+
+.btn-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px !important;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+/* ── Overlays / modals ── */
+.overlay-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1050;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.bottom-sheet {
+  background: var(--clr-surface);
+  border-radius: 20px 20px 0 0;
+  padding: 20px 20px 36px;
+  width: 100%;
+  max-width: 480px;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.15);
+}
+
+.bottom-sheet .sheet-handle {
+  width: 40px;
+  height: 4px;
+  background: var(--clr-border);
+  border-radius: 4px;
+  margin: 0 auto 16px;
+}
+
+/* ── List group dark theme fix ── */
+.list-group-item {
+  background: var(--clr-surface) !important;
+  color: var(--clr-text) !important;
+  border-color: var(--clr-border) !important;
+}
+
+/* ── Alert dark fix ── */
+.alert {
+  border-radius: var(--radius-sm) !important;
+}
+
+/* ── Dólar card ── */
+.dolar-card {
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  color: #f1f5f9;
+  border: none !important;
+  box-shadow: var(--shadow-md) !important;
+}
+
+/* ── Balance card ── */
+.balance-card {
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow-md) !important;
+  border: none !important;
+}
+
+/* ── Progress bar ── */
+.budget-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--clr-border);
+  overflow: hidden;
+}
+.budget-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.4s ease;
+}
+
+/* ── Tarjeta visual (credit card style) ── */
+.credit-card-visual {
+  border-radius: 14px;
+  padding: 18px;
+  min-width: 200px;
+  height: 116px;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.credit-card-visual:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+}
+
+.credit-card-visual.selected {
+  outline: 3px solid var(--clr-primary);
+  outline-offset: 2px;
+}
+
+/* ── Input number without spinners ── */
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* ── Moneda toggle ── */
+.moneda-toggle {
+  display: flex;
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.moneda-toggle button {
+  flex: 1;
+  padding: 8px;
+  border: none;
+  background: transparent;
+  color: var(--clr-muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.moneda-toggle button.active {
+  background: var(--clr-primary);
+  color: white;
+}
+
+/* ── Empty state ── */
+.empty-state {
+  text-align: center;
+  padding: 32px 16px;
+  color: var(--clr-muted);
+}
+.empty-state i {
+  font-size: 40px;
+  margin-bottom: 10px;
+  display: block;
+  opacity: 0.4;
+}
+
+/* ── Dark input/select option fix ── */
+[data-theme="dark"] option {
+  background: #1e293b;
+  color: #f1f5f9;
 }

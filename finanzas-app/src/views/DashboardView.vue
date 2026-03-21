@@ -1,160 +1,255 @@
 <template>
-  <div class="container py-3">
+  <div class="page">
 
-    <!-- TOP BAR con Título + Switch Tema -->
-    <div class="d-flex justify-content-between align-items-center mb-3">
-      <h2 class="m-0">Garfios financieros</h2>
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <p class="mb-0" style="font-size:12px;color:var(--clr-muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em">
+          {{ nombreMes }} {{ anio }}
+        </p>
+        <h1 class="page-title">Garfios 💰</h1>
+      </div>
+      <button class="btn btn-sm" style="background:var(--clr-surface);border:1px solid var(--clr-border);color:var(--clr-text);border-radius:10px;"
+        @click="toggleDark">
+        <i :class="darkMode ? 'bi bi-sun-fill' : 'bi bi-moon-fill'"></i>
+      </button>
+    </div>
 
-      <!-- Switch Tema Con Iconos -->
-      <div class="theme-toggle" @click="toggleDarkMode">
-        <i v-if="!darkMode" class="bi bi-brightness-high-fill"></i>
-        <i v-else class="bi bi-moon-stars-fill"></i>
-        <div class="toggle">
-          <div :class="{ knob: true, active: darkMode }"></div>
+    <!-- Mes anterior / siguiente -->
+    <div class="d-flex align-items-center gap-2 mb-3">
+      <button class="btn btn-sm btn-outline-secondary" style="border-radius:8px;" @click="cambiarMes(-1)">
+        <i class="bi bi-chevron-left"></i>
+      </button>
+      <span style="font-size:14px;font-weight:600;color:var(--clr-text);flex:1;text-align:center;">
+        {{ nombreMes }} {{ anio }}
+      </span>
+      <button class="btn btn-sm btn-outline-secondary" style="border-radius:8px;"
+        @click="cambiarMes(1)" :disabled="mesSeleccionado >= mesActual">
+        <i class="bi bi-chevron-right"></i>
+      </button>
+    </div>
+
+    <!-- Dólar Blue -->
+    <div class="dolar-card mb-3" v-if="dolar">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <p class="mb-0" style="font-size:11px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:.05em;">Dólar Blue</p>
+          <p class="mb-0" style="font-size:11px;color:#64748b;margin-top:2px;">
+            {{ formatFechaDolar(dolar.fechaActualizacion) }}
+          </p>
+        </div>
+        <div class="text-end">
+          <span style="font-size:11px;color:#94a3b8;margin-right:12px;">
+            Compra <strong style="color:#f1f5f9;">${{ dolar.compra.toLocaleString() }}</strong>
+          </span>
+          <span style="font-size:11px;color:#94a3b8;">
+            Venta <strong style="color:#4ade80;">${{ dolar.venta.toLocaleString() }}</strong>
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="dolar-card mb-3" v-else-if="cargandoDolar" style="opacity:.6;">
+      <p class="mb-0" style="font-size:13px;color:#94a3b8;">Cargando cotización...</p>
+    </div>
+
+    <!-- Balance grande -->
+    <div class="balance-card mb-3"
+      :style="`background: linear-gradient(135deg, ${balance >= 0 ? '#15803d,#16a34a' : '#b91c1c,#dc2626'})`">
+      <p class="mb-1" style="font-size:12px;color:rgba(255,255,255,.7);font-weight:600;text-transform:uppercase;letter-spacing:.05em;">
+        Balance del mes
+      </p>
+      <p class="mb-2" style="font-size:32px;font-weight:800;color:#fff;line-height:1;">
+        {{ balance >= 0 ? '+' : '' }}${{ Math.abs(balance).toLocaleString() }}
+      </p>
+      <div class="d-flex gap-3">
+        <div>
+          <p class="mb-0" style="font-size:11px;color:rgba(255,255,255,.6);">Ingresos</p>
+          <p class="mb-0" style="font-size:14px;font-weight:700;color:#fff;">+${{ totalIngresos.toLocaleString() }}</p>
+        </div>
+        <div>
+          <p class="mb-0" style="font-size:11px;color:rgba(255,255,255,.6);">Gastos</p>
+          <p class="mb-0" style="font-size:14px;font-weight:700;color:#fff;">-${{ totalGastos.toLocaleString() }}</p>
         </div>
       </div>
     </div>
 
-    <!-- Gráfico resumen -->
-    <div class="card mb-3">
-      <div class="card-body" style="height: 280px;">
-        <ChartResumen 
-          :gastos-fijos="totalGastosFijos" 
-          :gastos-diarios="totalGastosDiarios" 
-          :ingresos="ingresos" 
-          :ahorro="ahorro"
+    <!-- 4 cards resumen -->
+    <div class="row g-2 mb-3">
+      <div class="col-6">
+        <div class="sum-card">
+          <div class="sc-label"><i class="bi bi-wallet2 me-1"></i>Ingresos</div>
+          <div class="sc-value text-income">${{ totalIngresos.toLocaleString() }}</div>
+        </div>
+      </div>
+      <div class="col-6">
+        <div class="sum-card">
+          <div class="sc-label"><i class="bi bi-bag me-1"></i>Gastos diarios</div>
+          <div class="sc-value text-expense">${{ totalGastosDiarios.toLocaleString() }}</div>
+        </div>
+      </div>
+      <div class="col-6">
+        <div class="sum-card">
+          <div class="sc-label"><i class="bi bi-receipt me-1"></i>Gastos fijos</div>
+          <div class="sc-value text-expense">${{ totalGastosFijos.toLocaleString() }}</div>
+        </div>
+      </div>
+      <div class="col-6">
+        <div class="sum-card">
+          <div class="sc-label"><i class="bi bi-credit-card me-1"></i>Tarjetas</div>
+          <div class="sc-value text-primary-app">${{ totalTarjetas.toLocaleString() }}</div>
+        </div>
+      </div>
+      <div class="col-6">
+        <div class="sum-card">
+          <div class="sc-label"><i class="bi bi-piggy-bank me-1"></i>Ahorros</div>
+          <div class="sc-value text-savings">${{ totalAhorros.toLocaleString() }}</div>
+        </div>
+      </div>
+      <div class="col-6">
+        <div class="sum-card">
+          <div class="sc-label"><i class="bi bi-graph-up me-1"></i>Presupuesto</div>
+          <div class="sc-value" :class="porcentajeGasto > 90 ? 'text-expense' : porcentajeGasto > 70 ? 'text-warning-app' : 'text-income'">
+            {{ porcentajeGasto }}%
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gráfico -->
+    <div class="card mb-3" v-if="totalIngresos > 0 || totalGastos > 0">
+      <div class="card-body" style="height:260px">
+        <ChartResumen
+          :ingresos="totalIngresos"
+          :gastos-fijos="totalGastosFijos"
+          :gastos-diarios="totalGastosDiarios"
         />
       </div>
     </div>
 
-    <!-- Tarjetas resumen -->
-    <div class="row">
-      <div class="col-6 mb-3" v-for="card in resumen" :key="card.titulo">
-        <CardInfo :title="card.titulo" :value="card.valor" />
+    <!-- Últimos gastos diarios -->
+    <div v-if="ultimosGastos.length > 0">
+      <p class="section-label"><i class="bi bi-clock-history me-1"></i>Últimos gastos</p>
+      <div class="fin-item" v-for="g in ultimosGastos" :key="g.id">
+        <div>
+          <div class="fi-main">{{ g.comercio || g.categoria }}</div>
+          <div class="fi-sub">{{ g.categoria }} · {{ g.fecha }}</div>
+        </div>
+        <span class="text-expense fw-bold">${{ Number(g.monto).toLocaleString() }}</span>
       </div>
     </div>
 
-    <!-- Barra inferior -->
     <NavbarMobile />
   </div>
 </template>
 
-<script lang="ts" setup>
-import { ref, onMounted } from "vue"
-import ChartResumen from "@/components/ChartResumen.vue"
-import CardInfo from "@/components/CardInfo.vue"
-import NavbarMobile from "@/components/NavbarMobile.vue"
-import { select } from "@/services/dataService"
+<script setup lang="ts">
+import { ref, computed, onMounted } from 'vue'
+import ChartResumen from '@/components/ChartResumen.vue'
+import NavbarMobile from '@/components/NavbarMobile.vue'
+import { selectByMonth, select } from '@/services/dataService'
+import { getDolarBlue, type Cotizacion } from '@/services/dolarService'
 
-// ---- Totales ----
-const ingresos = ref<number>(0)
-const totalGastosFijos = ref<number>(0)
-const totalGastosDiarios = ref<number>(0)
-const gastos = ref<number>(0)
-const ahorro = ref<number>(0)
-const balance = ref<number>(0)
+const hoy = new Date()
+const mesActual = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`
+const mesSeleccionado = ref(mesActual)
 
-const resumen = ref([
-  { titulo: "Gastos", valor: 0 },
-  { titulo: "Ingresos", valor: 0 },
-  { titulo: "Ahorro", valor: 0 },
-  { titulo: "Balance", valor: 0 }
-])
+const meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre']
 
-// ---- Tema oscuro ----
+const nombreMes = computed(() => {
+  const [, m] = mesSeleccionado.value.split('-')
+  return meses[parseInt(m) - 1]
+})
+const anio = computed(() => mesSeleccionado.value.split('-')[0])
+
 const darkMode = ref(false)
+const dolar = ref<Cotizacion | null>(null)
+const cargandoDolar = ref(true)
 
-onMounted(async () => {
-  const saved = localStorage.getItem("theme")
-  darkMode.value = saved === "dark"
-  document.documentElement.setAttribute("data-theme", saved || "light")
+const totalIngresos     = ref(0)
+const totalGastosDiarios = ref(0)
+const totalGastosFijos  = ref(0)
+const totalTarjetas     = ref(0)
+const totalAhorros      = ref(0)
+const totalGastos       = computed(() => totalGastosDiarios.value + totalGastosFijos.value + totalTarjetas.value)
+const balance           = computed(() => totalIngresos.value - totalGastos.value)
 
-  await cargarDatos()
+const totalPresupuesto  = ref(0)
+const porcentajeGasto   = computed(() => {
+  if (!totalPresupuesto.value) return 0
+  return Math.round((totalGastos.value / totalPresupuesto.value) * 100)
 })
 
-const toggleDarkMode = () => {
+const ultimosGastos = ref<any[]>([])
+
+onMounted(async () => {
+  const saved = localStorage.getItem('theme')
+  darkMode.value = saved === 'dark'
+  document.documentElement.setAttribute('data-theme', saved || 'light')
+
+  await cargarDatos()
+  cargarDolar()
+})
+
+const toggleDark = () => {
   darkMode.value = !darkMode.value
-  const theme = darkMode.value ? "dark" : "light"
-  document.documentElement.setAttribute("data-theme", theme)
-  localStorage.setItem("theme", theme)
+  const t = darkMode.value ? 'dark' : 'light'
+  document.documentElement.setAttribute('data-theme', t)
+  localStorage.setItem('theme', t)
 }
 
-// ---- Cargar datos desde Supabase ----
+const cambiarMes = (dir: number) => {
+  const [y, m] = mesSeleccionado.value.split('-').map(Number)
+  const d = new Date(y, m - 1 + dir, 1)
+  mesSeleccionado.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+  cargarDatos()
+}
+
 async function cargarDatos() {
+  const mes = mesSeleccionado.value
   try {
-    // Ingresos
-    const dataIngresos = await select("ingresos")
-    ingresos.value = dataIngresos?.reduce((sum: number, r: any) => sum + (r.monto ?? 0), 0) ?? 0
+    const [ingresos, gDiarios, gFijos, tarjetas, gTarjeta, ahorros, presupuestos, ultimos] = await Promise.all([
+      selectByMonth('ingresos',       'fecha', mes),
+      selectByMonth('gastos_diarios', 'fecha', mes),
+      select('gastos_fijos'),
+      select('tarjetas'),
+      selectByMonth('gastos_tarjeta', 'fecha', mes),
+      select('ahorros'),
+      select('presupuestos'),
+      selectByMonth('gastos_diarios', 'fecha', mes),
+    ])
 
-    // Gastos fijos
-    const dataGastosFijos = await select("gastos_fijos")
-    totalGastosFijos.value = dataGastosFijos?.reduce((sum: number, r: any) => sum + (r.monto ?? 0), 0) ?? 0
-
-    // Gastos diarios
-    const dataGastosDiarios = await select("gastos_diarios")
-    totalGastosDiarios.value = dataGastosDiarios?.reduce((sum: number, r: any) => sum + (r.monto ?? 0), 0) ?? 0
-
-    // Total gastos
-    gastos.value = totalGastosFijos.value + totalGastosDiarios.value
-
-    // Ahorro
-    const dataAhorros = await select("ahorros")
-    ahorro.value = dataAhorros?.reduce((sum: number, r: any) => sum + (r.monto ?? 0), 0) ?? 0
-
-    // Balance
-    balance.value = ingresos.value - gastos.value
-
-    // Actualizamos tarjetas
-    resumen.value = [
-      { titulo: "Gastos", valor: gastos.value },
-      { titulo: "Ingresos", valor: ingresos.value },
-      { titulo: "Ahorro", valor: ahorro.value },
-      { titulo: "Balance", valor: balance.value }
-    ]
-  } catch (error) {
-    console.error("Error cargando datos del dashboard:", error)
+    totalIngresos.value     = sum(ingresos)
+    totalGastosDiarios.value = sum(gDiarios)
+    totalGastosFijos.value  = sum(gFijos)
+    totalTarjetas.value     = sum(gTarjeta, 'monto_ars')
+    totalAhorros.value      = sum(ahorros)
+    totalPresupuesto.value  = sum(presupuestos)
+    ultimosGastos.value     = (ultimos ?? []).slice(0, 4)
+    void tarjetas
+  } catch (e) {
+    console.error('Error cargando dashboard:', e)
   }
+}
+
+async function cargarDolar() {
+  try {
+    dolar.value = await getDolarBlue()
+  } catch {
+    dolar.value = null
+  } finally {
+    cargandoDolar.value = false
+  }
+}
+
+function sum(arr: any[] | null, campo = 'monto') {
+  return (arr ?? []).reduce((a, r) => a + (Number(r[campo]) || 0), 0)
+}
+
+function formatFechaDolar(f: string) {
+  return new Date(f).toLocaleString('es-AR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })
 }
 </script>
 
 <style scoped>
-.theme-toggle {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-}
-
-.theme-toggle i {
-  font-size: 22px;
-  color: #0d6efd;
-}
-
-.toggle {
-  width: 46px;
-  height: 24px;
-  background: #ccc;
-  border-radius: 24px;
-  position: relative;
-  transition: background 0.3s;
-}
-
-.knob {
-  width: 20px;
-  height: 20px;
-  background: white;
-  border-radius: 50%;
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  transition: transform 0.3s ease;
-}
-
-.knob.active {
-  transform: translateX(22px);
-}
-
-.theme-toggle i.bi-moon-stars-fill {
-  color: #6b4bff;
-}
+.text-warning-app { color: var(--clr-warning) !important; }
 </style>

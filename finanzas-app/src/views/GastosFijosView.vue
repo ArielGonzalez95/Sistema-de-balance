@@ -1,29 +1,34 @@
 <template>
-  <div class="container py-3">
-    <h2 class="mb-3">Gastos fijos</h2>
+  <div class="page">
 
-    <!-- FORMULARIO -->
-    <div class="card mb-3">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h1 class="page-title"><i class="bi bi-receipt me-2" style="color:var(--clr-warning)"></i>Gastos fijos</h1>
+      <button class="btn btn-sm" style="background:var(--clr-warning);color:#fff;border-radius:10px;"
+        @click="mostrarForm = !mostrarForm">
+        <i :class="mostrarForm ? 'bi bi-x-lg' : 'bi bi-plus-lg'"></i>
+      </button>
+    </div>
+
+    <!-- Total mensual -->
+    <div class="sum-card mb-3" style="border-left:4px solid var(--clr-warning)">
+      <div class="sc-label">Total mensual estimado</div>
+      <div class="sc-value" style="color:var(--clr-warning)">${{ Number(totalMensual).toLocaleString() }}</div>
+    </div>
+
+    <!-- Formulario -->
+    <div class="card mb-3" v-if="mostrarForm">
       <div class="card-body">
+        <p class="fw-bold mb-3" style="font-size:15px;">{{ editId ? 'Editar gasto' : 'Nuevo gasto fijo' }}</p>
 
         <div class="mb-3">
           <label class="form-label">Nombre</label>
-          <input
-            type="text"
-            class="form-control"
-            v-model="form.nombre"
-            placeholder="Ej: Alquiler"
-          />
+          <input type="text" class="form-control" v-model="form.nombre" placeholder="Ej: Alquiler" />
         </div>
 
         <div class="mb-3">
           <label class="form-label">Monto</label>
-          <input
-            type="number"
-            class="form-control"
-            v-model.number="form.monto"
-            placeholder="Ej: 65000"
-          />
+          <input type="number" class="form-control" v-model.number="form.monto" placeholder="Ej: 65000" inputmode="decimal" />
         </div>
 
         <div class="mb-3">
@@ -38,52 +43,44 @@
 
         <div class="mb-3">
           <label class="form-label">Fecha de inicio</label>
-          <input
-            type="date"
-            class="form-control"
-            v-model="form.fecha_inicio"
-          />
-        </div>
-
-        <button
-          class="btn btn-primary w-100"
-          @click="guardarGasto"
-        >
-          {{ editIndex === -1 ? "Agregar gasto fijo" : "Guardar cambios" }}
-        </button>
-
-      </div>
-    </div>
-
-    <!-- TOTAL -->
-    <div class="alert alert-info">
-      Total mensual estimado: <strong>${{ totalMensual }}</strong>
-    </div>
-
-    <!-- LISTA -->
-    <h5 class="mb-2">Listado</h5>
-
-    <div v-if="gastosFijos.length === 0" class="text-muted">
-      No hay gastos fijos registrados.
-    </div>
-
-    <div class="list-group">
-      <div
-        class="list-group-item d-flex justify-content-between align-items-center"
-        v-for="(g, index) in gastosFijos"
-        :key="g.id"
-      >
-        <div>
-          <strong>{{ g.nombre }}</strong><br />
-          <small class="text-muted">
-            ${{ g.monto }} — {{ g.periodicidad }} — {{ g.fecha_inicio }}
-          </small>
+          <input type="date" class="form-control" v-model="form.fecha_inicio" />
         </div>
 
         <div class="d-flex gap-2">
-          <button class="btn btn-warning btn-sm" @click="editar(index)">✏️</button>
-          <button class="btn btn-danger btn-sm" @click="eliminar(index)">X</button>
+          <button class="btn btn-outline-secondary flex-fill" @click="cancelar">Cancelar</button>
+          <button class="btn btn-primary flex-fill" @click="guardar">
+            {{ editId ? 'Guardar' : 'Agregar' }}
+          </button>
         </div>
+      </div>
+    </div>
+
+    <!-- Lista -->
+    <p class="section-label">Listado</p>
+
+    <div class="empty-state" v-if="gastos.length === 0">
+      <i class="bi bi-receipt"></i>
+      No hay gastos fijos registrados.
+    </div>
+
+    <div v-for="g in gastos" :key="g.id" class="fin-item">
+      <div class="d-flex align-items-center gap-2" style="flex:1;min-width:0;">
+        <div class="period-badge" :style="badgeStyle(g.periodicidad)">
+          {{ g.periodicidad?.slice(0,3) }}
+        </div>
+        <div style="min-width:0;">
+          <div class="fi-main">{{ g.nombre }}</div>
+          <div class="fi-sub">Desde {{ g.fecha_inicio }}</div>
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <span style="color:var(--clr-warning);font-weight:700;font-size:14px;">${{ Number(g.monto).toLocaleString() }}</span>
+        <button class="btn btn-icon btn-outline-secondary" @click="editar(g)">
+          <i class="bi bi-pencil" style="font-size:12px;"></i>
+        </button>
+        <button class="btn btn-icon btn-outline-danger" @click="eliminar(g.id)">
+          <i class="bi bi-trash" style="font-size:12px;"></i>
+        </button>
       </div>
     </div>
 
@@ -92,113 +89,83 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from "vue"
-import { insert, select, update, remove } from "@/services/dataService"
-import NavbarMobile from "@/components/NavbarMobile.vue"
+import { ref, computed, onMounted } from 'vue'
+import NavbarMobile from '@/components/NavbarMobile.vue'
+import { insert, update, remove, select } from '@/services/dataService'
 
-interface GastoFijo {
-  id?: number
-  nombre: string
-  monto: number
-  periodicidad: string
-  fecha_inicio: string
+interface GastoFijo { id: number; nombre: string; monto: number; periodicidad: string; fecha_inicio: string }
+
+const gastos = ref<GastoFijo[]>([])
+const mostrarForm = ref(false)
+const editId = ref<number | null>(null)
+const hoy = new Date().toISOString().slice(0,10)
+
+const form = ref({ nombre: '', monto: 0, periodicidad: '', fecha_inicio: hoy })
+
+const totalMensual = computed(() =>
+  gastos.value.reduce((a, g) => {
+    if (g.periodicidad === 'Mensual') return a + g.monto
+    if (g.periodicidad === 'Semanal') return a + g.monto * 4.3
+    if (g.periodicidad === 'Anual')   return a + g.monto / 12
+    return a
+  }, 0).toFixed(0)
+)
+
+onMounted(cargar)
+
+async function cargar() {
+  try { gastos.value = (await select('gastos_fijos')) ?? [] }
+  catch (e) { console.error(e) }
 }
 
-const gastosFijos = ref<GastoFijo[]>([])
-const editIndex = ref(-1)
+async function guardar() {
+  if (!form.value.nombre.trim()) { alert('Ingresá un nombre'); return }
+  if (!form.value.monto || form.value.monto <= 0) { alert('Monto inválido'); return }
+  if (!form.value.periodicidad) { alert('Seleccioná la periodicidad'); return }
 
-const form = ref({
-  id: 0,
-  nombre: "",
-  monto: 0,
-  periodicidad: "",
-  fecha_inicio: new Date().toISOString().slice(0,10)
-})
-
-// Cargar gastos desde Supabase
-const cargarGastos = async () => {
+  const payload = { nombre: form.value.nombre.trim(), monto: form.value.monto, periodicidad: form.value.periodicidad, fecha_inicio: form.value.fecha_inicio }
   try {
-    const data = await select("gastos_fijos")
-    gastosFijos.value = data ?? []
-  } catch (error) {
-    console.error("Error cargando gastos fijos:", error)
-  }
+    if (editId.value) await update('gastos_fijos', editId.value, payload)
+    else await insert('gastos_fijos', payload)
+    cancelar()
+    await cargar()
+  } catch (e: any) { alert('Error: ' + e.message) }
 }
 
-// Guardar o actualizar gasto
-const guardarGasto = async () => {
-  if (!form.value.nombre.trim()) return alert("Ingresá un nombre")
-  if (!form.value.monto || form.value.monto <= 0) return alert("Monto inválido")
-  if (!form.value.periodicidad) return alert("Seleccioná una periodicidad")
-  if (!form.value.fecha_inicio) return alert("Seleccioná una fecha de inicio")
-
-  const gasto: GastoFijo = {
-    nombre: form.value.nombre.trim(),
-    monto: form.value.monto,
-    periodicidad: form.value.periodicidad,
-    fecha_inicio: form.value.fecha_inicio
-  }
-
-  try {
-    if (editIndex.value !== -1) {
-      await update("gastos_fijos", gastosFijos.value[editIndex.value].id!, gasto)
-      editIndex.value = -1
-    } else {
-      await insert("gastos_fijos", gasto)
-    }
-
-    form.value = {
-      id: 0,
-      nombre: "",
-      monto: 0,
-      periodicidad: "",
-      fecha_inicio: new Date().toISOString().slice(0,10)
-    }
-
-    await cargarGastos()
-  } catch (error) {
-    console.error("Error guardando gasto fijo:", error)
-    alert("No se pudo guardar el gasto fijo")
-  }
+function editar(g: GastoFijo) {
+  editId.value = g.id
+  form.value = { nombre: g.nombre, monto: g.monto, periodicidad: g.periodicidad, fecha_inicio: g.fecha_inicio }
+  mostrarForm.value = true
 }
 
-// Editar gasto
-const editar = (i: number) => {
-  const g = gastosFijos.value[i]
-  form.value.nombre = g.nombre
-  form.value.monto = g.monto
-  form.value.periodicidad = g.periodicidad
-  form.value.fecha_inicio = g.fecha_inicio
-  editIndex.value = i
+async function eliminar(id: number) {
+  if (!confirm('¿Eliminar este gasto fijo?')) return
+  try { await remove('gastos_fijos', id); await cargar() }
+  catch (e: any) { alert('Error: ' + e.message) }
 }
 
-// Eliminar gasto
-const eliminar = async (i: number) => {
-  const g = gastosFijos.value[i]
-  try {
-    await remove("gastos_fijos", g.id!)
-    await cargarGastos()
-  } catch (error) {
-    console.error("Error eliminando gasto fijo:", error)
-    alert("No se pudo eliminar el gasto fijo")
-  }
+function cancelar() {
+  mostrarForm.value = false
+  editId.value = null
+  form.value = { nombre: '', monto: 0, periodicidad: '', fecha_inicio: hoy }
 }
 
-// Total mensual
-const totalMensual = computed(() => {
-  return gastosFijos.value.reduce((acc, g) => {
-    if (g.periodicidad === "Mensual") return acc + g.monto
-    if (g.periodicidad === "Semanal") return acc + g.monto * 4.3
-    if (g.periodicidad === "Anual") return acc + g.monto / 12
-    return acc
-  }, 0).toFixed(2)
-})
-
-onMounted(cargarGastos)
+function badgeStyle(p: string) {
+  const colors: Record<string, string> = { Mensual: '#d97706', Semanal: '#7c3aed', Anual: '#0284c7' }
+  return `background:${colors[p] || '#64748b'};color:#fff;`
+}
 </script>
 
 <style scoped>
-.list-group-item {
-  font-size: 14px;
+.period-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  flex-shrink: 0;
 }
 </style>

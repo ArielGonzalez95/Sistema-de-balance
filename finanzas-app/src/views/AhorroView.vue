@@ -1,124 +1,136 @@
 <template>
-  <div class="container py-3">
-    <h2 class="mb-3">Ahorros</h2>
+  <div class="page">
 
-    <!-- Formulario para nuevo ahorro -->
-    <div class="card mb-3">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h1 class="page-title"><i class="bi bi-piggy-bank me-2" style="color:var(--clr-savings)"></i>Ahorros</h1>
+      <button class="btn btn-sm" style="background:var(--clr-savings);color:#fff;border-radius:10px;"
+        @click="mostrarForm = !mostrarForm">
+        <i :class="mostrarForm ? 'bi bi-x-lg' : 'bi bi-plus-lg'"></i>
+      </button>
+    </div>
+
+    <!-- Total -->
+    <div class="sum-card mb-3" style="border-left:4px solid var(--clr-savings)">
+      <div class="sc-label">Total ahorrado</div>
+      <div class="sc-value text-savings">${{ total.toLocaleString() }}</div>
+    </div>
+
+    <!-- Formulario -->
+    <div class="card mb-3" v-if="mostrarForm">
       <div class="card-body">
+        <p class="fw-bold mb-3" style="font-size:15px;">{{ editId ? 'Editar ahorro' : 'Nuevo ahorro' }}</p>
+
         <div class="mb-3">
-          <label for="categoria" class="form-label">Categoría / Destino</label>
-          <input
-            type="text"
-            id="categoria"
-            class="form-control"
-            v-model="nuevaCategoria"
-            placeholder="Ej: Fondo Emergencias"
-          />
+          <label class="form-label">Destino / Objetivo</label>
+          <input type="text" class="form-control" v-model="form.categoria" placeholder="Ej: Fondo emergencias" />
         </div>
 
         <div class="mb-3">
-          <label for="monto" class="form-label">Monto</label>
-          <input
-            type="number"
-            id="monto"
-            class="form-control"
-            v-model.number="nuevoMonto"
-            placeholder="Ej: 1000"
-          />
+          <label class="form-label">Monto</label>
+          <input type="number" class="form-control" v-model.number="form.monto" placeholder="Ej: 50000" inputmode="decimal" />
         </div>
 
-        <button class="btn btn-primary" @click="agregarAhorro">
-          Guardar Ahorro
+        <div class="mb-3">
+          <label class="form-label">Descripción (opcional)</label>
+          <input type="text" class="form-control" v-model="form.descripcion" placeholder="Detalle opcional" />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Fecha</label>
+          <input type="date" class="form-control" v-model="form.fecha" />
+        </div>
+
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-secondary flex-fill" @click="cancelar">Cancelar</button>
+          <button class="btn btn-primary flex-fill" @click="guardar">
+            {{ editId ? 'Guardar' : 'Agregar' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lista -->
+    <p class="section-label">Registros</p>
+
+    <div class="empty-state" v-if="ahorros.length === 0">
+      <i class="bi bi-piggy-bank"></i>
+      No hay ahorros registrados.
+    </div>
+
+    <div v-for="a in ahorros" :key="a.id" class="fin-item">
+      <div>
+        <div class="fi-main">{{ a.categoria }}</div>
+        <div class="fi-sub">
+          <span v-if="a.descripcion">{{ a.descripcion }} · </span>
+          {{ a.fecha || a.created_at?.slice(0,10) }}
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <span class="text-savings fw-bold" style="font-size:15px;">${{ Number(a.monto).toLocaleString() }}</span>
+        <button class="btn btn-icon btn-outline-secondary" @click="editar(a)">
+          <i class="bi bi-pencil" style="font-size:12px;"></i>
+        </button>
+        <button class="btn btn-icon btn-outline-danger" @click="eliminar(a.id)">
+          <i class="bi bi-trash" style="font-size:12px;"></i>
         </button>
       </div>
     </div>
 
-    <!-- Lista de ahorros -->
-    <div class="row">
-      <div
-        class="col-6 mb-3"
-        v-for="ahorro in ahorros"
-        :key="ahorro.id"
-      >
-        <div class="card shadow-sm text-center">
-          <div class="card-body py-2">
-            <h6 class="mb-1">{{ ahorro.categoria }}</h6>
-            <p class="mb-0">$ {{ ahorro.monto.toLocaleString() }}</p>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Barra inferior -->
     <NavbarMobile />
   </div>
 </template>
 
-<script lang="ts" setup>
-import { ref, onMounted } from "vue"
-import { select, insert } from "@/services/dataService"
-import NavbarMobile from "@/components/NavbarMobile.vue"
+<script setup lang="ts">
+import { ref, computed, onMounted } from 'vue'
+import NavbarMobile from '@/components/NavbarMobile.vue'
+import { insert, update, remove, select } from '@/services/dataService'
 
-interface Ahorro {
-  id: number
-  categoria: string
-  monto: number
-  created_at: string
-  updated_at: string
-}
+interface Ahorro { id: number; categoria: string; monto: number; descripcion?: string; fecha?: string; created_at?: string }
 
-// --- Estado ---
+const hoy = new Date()
 const ahorros = ref<Ahorro[]>([])
-const nuevaCategoria = ref("")
-const nuevoMonto = ref<number>(0)
+const mostrarForm = ref(false)
+const editId = ref<number | null>(null)
 
-// --- Lifecycle ---
-onMounted(async () => {
-  await cargarAhorros()
-})
+const form = ref({ categoria: '', monto: 0, descripcion: '', fecha: hoy.toISOString().slice(0,10) })
+const total = computed(() => ahorros.value.reduce((a, i) => a + Number(i.monto), 0))
 
-// --- Funciones ---
-async function cargarAhorros() {
-  try {
-    const data = await select("ahorros")
-    ahorros.value = data ?? []
-  } catch (error) {
-    console.error("Error cargando ahorros:", error)
-  }
+onMounted(cargar)
+
+async function cargar() {
+  try { ahorros.value = (await select('ahorros')) ?? [] }
+  catch (e) { console.error(e) }
 }
 
-async function agregarAhorro() {
-  if (!nuevaCategoria.value || nuevoMonto.value <= 0) {
-    alert("Ingrese categoría y monto válidos")
-    return
-  }
+async function guardar() {
+  if (!form.value.categoria.trim()) { alert('Ingresá un destino'); return }
+  if (!form.value.monto || form.value.monto <= 0) { alert('Monto inválido'); return }
 
+  const payload = { categoria: form.value.categoria, monto: form.value.monto, descripcion: form.value.descripcion, fecha: form.value.fecha }
   try {
-    await insert("ahorros", {
-      categoria: nuevaCategoria.value,
-      monto: nuevoMonto.value
-    })
+    if (editId.value) await update('ahorros', editId.value, payload)
+    else await insert('ahorros', payload)
+    cancelar()
+    await cargar()
+  } catch (e: any) { alert('Error: ' + e.message) }
+}
 
-    // Limpiar formulario
-    nuevaCategoria.value = ""
-    nuevoMonto.value = 0
+function editar(a: Ahorro) {
+  editId.value = a.id
+  form.value = { categoria: a.categoria, monto: a.monto, descripcion: a.descripcion || '', fecha: a.fecha || hoy.toISOString().slice(0,10) }
+  mostrarForm.value = true
+}
 
-    // Recargar lista
-    await cargarAhorros()
-  } catch (error: any) {
-    console.error("Error guardando ahorro:", error)
-    alert("No se pudo guardar el ahorro")
-  }
+async function eliminar(id: number) {
+  if (!confirm('¿Eliminar este ahorro?')) return
+  try { await remove('ahorros', id); await cargar() }
+  catch (e: any) { alert('Error: ' + e.message) }
+}
+
+function cancelar() {
+  mostrarForm.value = false
+  editId.value = null
+  form.value = { categoria: '', monto: 0, descripcion: '', fecha: hoy.toISOString().slice(0,10) }
 }
 </script>
-
-<style scoped>
-.card h6 {
-  font-weight: 600;
-  color: #555;
-}
-.card p {
-  font-size: 18px;
-  color: #0d6efd;
-}
-</style>

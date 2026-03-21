@@ -1,93 +1,75 @@
 <template>
-  <nav class="navbar-mobile">
-
-    <router-link to="/" :class="{ active: isActive('/') }" class="item">
-      <i class="bi bi-grid"></i>
-      <span>Inicio</span>
+  <nav class="app-nav">
+    <router-link
+      v-for="item in items"
+      :key="item.to"
+      :to="item.to"
+      :class="['nav-item', { active: isActive(item.to) }]"
+    >
+      <i :class="['bi', item.icon]"></i>
+      <span>{{ item.label }}</span>
     </router-link>
-
-    <router-link to="/ingresos" :class="{ active: isActive('/ingresos') }" class="item">
-      <i class="bi bi-cash-stack"></i>
-      <span>Ingresos</span>
-    </router-link>
-
-    <router-link to="/gastos-diarios" :class="{ active: isActive('/gastos-diarios') }" class="item">
-      <i class="bi bi-wallet2"></i>
-      <span>Diarios</span>
-    </router-link>
-
-    <router-link to="/gastos-fijos" :class="{ active: isActive('/gastos-fijos') }" class="item">
-      <i class="bi bi-cash"></i>
-      <span>Fijos</span>
-    </router-link>
-
-    <router-link to="/presupuesto" :class="{ active: isActive('/presupuesto') }" class="item">
-      <i class="bi bi-graph-up"></i>
-      <span>Presupuesto</span>
-    </router-link>
-
-    <router-link to="/ahorro" :class="{ active: isActive('/ahorro') }" class="item">
-      <i class="bi bi-piggy-bank"></i>
-      <span>Ahorros</span>
-    </router-link>
-
-    <router-link to="/config" :class="{ active: isActive('/config') }" class="item">
-      <i class="bi bi-gear"></i>
-      <span>Config</span>
-    </router-link>
-
   </nav>
 </template>
 
 <script setup lang="ts">
-import { useRoute } from "vue-router"
+import { useRoute } from 'vue-router'
 
 const route = useRoute()
 
-const isActive = (path: string) => {
-  return route.path === path
-}
+const items = [
+  { to: '/',               icon: 'bi-house-fill',  label: 'Inicio'   },
+  { to: '/ingresos',       icon: 'bi-wallet2',     label: 'Ingresos' },
+  { to: '/gastos-diarios', icon: 'bi-bag',         label: 'Diarios'  },
+  { to: '/gastos-fijos',   icon: 'bi-receipt',     label: 'Fijos'    },
+  { to: '/tarjetas',       icon: 'bi-credit-card', label: 'Tarjetas' },
+  { to: '/presupuesto',    icon: 'bi-pie-chart',   label: 'Budget'   },
+  { to: '/ahorro',         icon: 'bi-piggy-bank',  label: 'Ahorros'  },
+  { to: '/config',         icon: 'bi-gear',        label: 'Config'   },
+]
+
+const isActive = (path: string) => route.path === path
 </script>
 
 <style scoped>
-.navbar-mobile {
+.app-nav {
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
-  height: 70px;
-  background: #ffffff;
-  border-top: 1px solid #e0e0e0;
+  height: var(--nav-height);
+  background: var(--clr-nav);
   display: flex;
-  justify-content: space-between;
-  padding: 0 10px;
+  align-items: center;
   z-index: 999;
-  box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+  box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.06);
 }
 
-.navbar-mobile a {
+.nav-item {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: #777;
   text-decoration: none;
-  font-size: 12px;
+  color: #475569;
+  gap: 2px;
+  padding: 6px 0;
+  transition: color 0.2s;
 }
 
-.navbar-mobile a i {
-  font-size: 22px;
-  margin-bottom: 4px;
+.nav-item i {
+  font-size: 18px;
   line-height: 1;
 }
 
-.navbar-mobile a.active {
-  color: #0d6efd;
-  font-weight: 600;
+.nav-item span {
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
 }
 
-.navbar-mobile a.active i {
-  color: #0d6efd;
+.nav-item.active {
+  color: #818cf8;
 }
 </style>
