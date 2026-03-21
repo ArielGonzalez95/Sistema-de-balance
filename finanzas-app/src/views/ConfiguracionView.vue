@@ -97,6 +97,21 @@
       </div>
     </div>
 
+    <!-- ── Face ID / Huella ───────────────────────────── -->
+    <p class="section-label" v-if="passkeyDisponible"><i class="bi bi-fingerprint me-1"></i>Acceso biométrico</p>
+    <div class="card mb-3" v-if="passkeyDisponible">
+      <div class="card-body">
+        <p style="font-size:13px;color:var(--clr-muted);margin-bottom:12px;">
+          Activá Face ID o tu huella dactilar para ingresar sin contraseña desde este dispositivo.
+        </p>
+        <button class="btn btn-primary w-100" style="border-radius:10px;" @click="activarPasskey" :disabled="registrandoPasskey">
+          <span v-if="registrandoPasskey" class="spinner-border spinner-border-sm me-2"></span>
+          <i v-else class="bi bi-fingerprint me-2"></i>
+          {{ registrandoPasskey ? 'Activando...' : 'Activar Face ID / huella' }}
+        </button>
+      </div>
+    </div>
+
     <!-- ── Cotización dólar ────────────────────────────── -->
     <p class="section-label"><i class="bi bi-currency-dollar me-1"></i>Cotización dólar</p>
     <div class="card mb-3">
@@ -181,6 +196,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import { passkeySupported, registerPasskey } from '@/services/passkeyService'
 import { useRouter } from 'vue-router'
 import NavbarMobile from '@/components/NavbarMobile.vue'
 import { exportarTodo } from '@/services/excelService'
@@ -337,6 +353,23 @@ async function cargarResumen() {
   }))
 }
 
+// ── Passkey ─────────────────────────────────────────────────────────────────
+const passkeyDisponible = ref(false)
+const registrandoPasskey = ref(false)
+
+async function activarPasskey() {
+  registrandoPasskey.value = true
+  try {
+    await registerPasskey()
+    toast.success('¡Llave de acceso activada! Ya podés ingresar con Face ID / huella.')
+  } catch (e: any) {
+    if (e.name === 'NotAllowedError') toast.warning('Activación cancelada.')
+    else toast.error(mensajeAmigable(e))
+  } finally {
+    registrandoPasskey.value = false
+  }
+}
+
 // ── Auth ───────────────────────────────────────────────────────────────────
 const showLogoutModal = ref(false)
 
@@ -352,6 +385,7 @@ function formatFecha(f: string) {
 
 onMounted(async () => {
   nombreEspacio.value = authStore.activeSpace?.nombre ?? ''
+  passkeyDisponible.value = await passkeySupported()
   await Promise.all([cargarMiembros(), cargarPendientes(), cargarDolar(), cargarResumen()])
 })
 </script>
