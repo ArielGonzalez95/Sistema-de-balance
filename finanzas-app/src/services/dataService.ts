@@ -1,7 +1,21 @@
 import { supabase } from '@/supabaseClient'
+import { useAuthStore } from '@/store/authStore'
+
+// Tablas que requieren space_id en cada operación
+const SPACE_TABLES = new Set([
+  'ingresos', 'gastos_diarios', 'gastos_fijos',
+  'ahorros', 'presupuestos', 'tarjetas',
+])
+
+function withSpace(table: string, data: any): any {
+  if (!SPACE_TABLES.has(table)) return data
+  const authStore = useAuthStore()
+  if (!authStore.activeSpaceId) throw new Error('No hay espacio activo. Seleccioná uno en Configuración.')
+  return { ...data, space_id: authStore.activeSpaceId }
+}
 
 export async function insert(table: string, data: any) {
-  const { error } = await supabase.from(table).insert([data])
+  const { error } = await supabase.from(table).insert([withSpace(table, data)])
   if (error) throw new Error(error.message)
   return true
 }

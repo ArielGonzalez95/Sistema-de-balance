@@ -315,3 +315,98 @@ input[type='number']::-webkit-outer-spin-button {
   background: #1e293b;
   color: #f1f5f9;
 }
+
+/* ── Auth pages ── */
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: var(--clr-bg);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius);
+  padding: 32px 24px;
+  box-shadow: var(--shadow-md);
+}
+
+.auth-logo {
+  font-size: 40px;
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.auth-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--clr-text);
+  text-align: center;
+  margin: 0 0 4px;
+}
+
+.auth-subtitle {
+  font-size: 14px;
+  color: var(--clr-muted);
+  text-align: center;
+  margin: 0 0 24px;
+}
+
+.auth-btn {
+  padding: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.auth-error {
+  background: var(--clr-expense-light);
+  border: 1px solid var(--clr-expense);
+  border-radius: var(--radius-sm);
+  color: var(--clr-expense);
+  padding: 10px 14px;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.auth-success {
+  background: var(--clr-income-light);
+  border: 1px solid var(--clr-income);
+  border-radius: var(--radius-sm);
+  color: var(--clr-income);
+  padding: 12px 14px;
+  font-size: 14px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.auth-link {
+  color: var(--clr-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+.auth-link:hover { text-decoration: underline; }
+
+.auth-footer {
+  text-align: center;
+  font-size: 14px;
+  color: var(--clr-muted);
+  margin-top: 8px;
+}
+
+/* ── Invitation banner ── */
+.inv-banner {
+  background: var(--clr-savings-light);
+  border: 1px solid var(--clr-savings);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}

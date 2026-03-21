@@ -2,10 +2,10 @@
   <div class="page">
 
     <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-2">
       <div>
         <p class="mb-0" style="font-size:12px;color:var(--clr-muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em">
-          {{ nombreMes }} {{ anio }}
+          {{ authStore.activeSpace?.nombre ?? 'Mi tablero' }}
         </p>
         <h1 class="page-title">Garfios 💰</h1>
       </div>
@@ -13,6 +13,38 @@
         @click="toggleDark">
         <i :class="darkMode ? 'bi bi-sun-fill' : 'bi bi-moon-fill'"></i>
       </button>
+    </div>
+
+    <!-- Selector de espacio (si tiene más de uno) -->
+    <div v-if="authStore.spaces.length > 1" class="mb-3">
+      <select class="form-select form-select-sm"
+        style="border-radius:10px;font-size:13px;font-weight:600;"
+        :value="authStore.activeSpaceId"
+        @change="authStore.setActiveSpace(($event.target as HTMLSelectElement).value); cargarDatos()">
+        <option v-for="s in authStore.spaces" :key="s.id" :value="s.id">
+          {{ s.nombre }} ({{ s.role }})
+        </option>
+      </select>
+    </div>
+
+    <!-- Invitaciones pendientes -->
+    <div v-for="inv in authStore.pendingInvitations" :key="inv.id" class="inv-banner mb-2">
+      <div class="d-flex justify-content-between align-items-center">
+        <div style="font-size:13px;color:var(--clr-savings);">
+          <i class="bi bi-people me-1"></i>
+          Te invitaron al espacio <strong>{{ inv.spaces?.nombre }}</strong>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-sm" style="background:var(--clr-savings);color:#fff;border-radius:8px;font-size:12px;"
+            @click="authStore.acceptInvitation(inv.id, inv.space_id)">
+            Aceptar
+          </button>
+          <button class="btn btn-sm btn-outline-secondary" style="border-radius:8px;font-size:12px;"
+            @click="authStore.declineInvitation(inv.id)">
+            Rechazar
+          </button>
+        </div>
+      </div>
     </div>
 
     <!-- Mes anterior / siguiente -->
@@ -148,6 +180,9 @@ import ChartResumen from '@/components/ChartResumen.vue'
 import NavbarMobile from '@/components/NavbarMobile.vue'
 import { selectByMonth, select } from '@/services/dataService'
 import { getDolarBlue, type Cotizacion } from '@/services/dolarService'
+import { useAuthStore } from '@/store/authStore'
+
+const authStore = useAuthStore()
 
 const hoy = new Date()
 const mesActual = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`
