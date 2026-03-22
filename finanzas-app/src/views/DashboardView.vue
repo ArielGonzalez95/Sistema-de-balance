@@ -337,32 +337,32 @@ const cambiarMes = (dir: number) => {
 
 async function cargarDatos() {
   const mes = mesSeleccionado.value
-  try {
-    const [ingresos, gDiarios, gFijos, tarjetas, gTarjeta, ahorros, presupuestos, ultimos, inversiones] = await Promise.all([
-      selectByMonth('ingresos',       'fecha', mes),
-      selectByMonth('gastos_diarios', 'fecha', mes),
-      selectGastosFijosParaMes(mes),
-      select('tarjetas'),
-      selectByMonth('gastos_tarjeta', 'fecha', mes),
-      select('ahorros'),
-      select('presupuestos'),
-      selectByMonth('gastos_diarios', 'fecha', mes),
-      select('inversiones'),
-    ])
 
-    totalIngresos.value      = sum(ingresos)
-    totalGastosDiarios.value = sum(gDiarios)
-    totalGastosFijos.value   = sum(gFijos)
-    totalTarjetas.value      = sum(gTarjeta, 'monto_ars')
-    totalAhorros.value       = sum(ahorros)
-    totalPresupuesto.value   = sum(presupuestos)
-    totalInversiones.value   = (inversiones ?? []).reduce((s: number, i: any) => s + Number(i.monto_actual ?? i.monto_invertido), 0)
-    ultimosGastos.value      = (ultimos ?? []).slice(0, 4)
-    ultimaCarga              = Date.now()
-    void tarjetas
-  } catch (e) {
-    console.error('Error cargando dashboard:', e)
-  }
+  // Cada query es independiente: si una falla no rompe las demás
+  const [ingresos, gDiarios, gFijos, gTarjeta, ahorros, presupuestos, inversiones] = await Promise.all([
+    safe(() => selectByMonth('ingresos',       'fecha', mes)),
+    safe(() => selectByMonth('gastos_diarios', 'fecha', mes)),
+    safe(() => selectGastosFijosParaMes(mes)),
+    safe(() => selectByMonth('gastos_tarjeta', 'fecha', mes)),
+    safe(() => select('ahorros')),
+    safe(() => select('presupuestos')),
+    safe(() => select('inversiones')),
+  ])
+
+  totalIngresos.value      = sum(ingresos)
+  totalGastosDiarios.value = sum(gDiarios)
+  totalGastosFijos.value   = sum(gFijos)
+  // monto_ars || monto para cubrir registros ARS sin monto_ars
+  totalTarjetas.value      = (gTarjeta ?? []).reduce((a: number, r: any) => a + Number(r.monto_ars || r.monto || 0), 0)
+  totalAhorros.value       = sum(ahorros)
+  totalPresupuesto.value   = sum(presupuestos)
+  totalInversiones.value   = (inversiones ?? []).reduce((s: number, i: any) => s + Number(i.monto_actual ?? i.monto_invertido), 0)
+  ultimosGastos.value      = (gDiarios ?? []).slice(0, 4)
+  ultimaCarga              = Date.now()
+}
+
+async function safe<T>(fn: () => Promise<T | null>): Promise<T | null> {
+  try { return await fn() } catch (e) { console.error(e); return null }
 }
 
 async function cargarDolar() {
