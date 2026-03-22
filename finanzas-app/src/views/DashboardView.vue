@@ -56,7 +56,7 @@
         {{ nombreMes }} {{ anio }}
       </span>
       <button class="btn btn-sm btn-outline-secondary" style="border-radius:8px;"
-        @click="cambiarMes(1)" :disabled="mesSeleccionado >= mesActual">
+        @click="cambiarMes(1)">
         <i class="bi bi-chevron-right"></i>
       </button>
     </div>

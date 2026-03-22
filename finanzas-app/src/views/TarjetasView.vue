@@ -391,7 +391,7 @@ async function guardarGasto() {
         categoria:   formGasto.value.categoria,
         cuotas,
         cuota_nro:   i + 1,
-        fecha:       addMeses(formGasto.value.fecha, i),
+        fecha:       addMeses(formGasto.value.fecha, i + 1),
       })
     }
     showFormGasto.value = false
@@ -415,8 +415,10 @@ function addMeses(fecha: string, n: number): string {
   return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`
 }
 
+// La primer cuota cae en el mes siguiente a la compra
 function labelMesFecha(fecha: string): string {
-  const [, m, ] = fecha.split('-')
+  const next = addMeses(fecha, 1)
+  const [, m] = next.split('-')
   return meses[parseInt(m) - 1]
 }
 
