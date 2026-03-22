@@ -3,7 +3,7 @@
     <div class="auth-card">
 
       <!-- Logo -->
-      <div class="auth-logo">💰</div>
+      <div class="auth-logo"><img src="/LogoManguitos.svg" alt="Manguitos" style="width:72px;height:72px;" /></div>
       <h1 class="auth-title">Manguitos</h1>
       <p class="auth-subtitle">Iniciá sesión en tu cuenta</p>
 

@@ -2,7 +2,7 @@
   <div class="auth-page">
     <div class="auth-card">
 
-      <div class="auth-logo">💰</div>
+      <div class="auth-logo"><img src="/LogoManguitos.svg" alt="Manguitos" style="width:72px;height:72px;" /></div>
       <h1 class="auth-title">Crear cuenta</h1>
       <p class="auth-subtitle">Empezá a controlar tus finanzas</p>
 
